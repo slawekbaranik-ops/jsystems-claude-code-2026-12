@@ -86,6 +86,21 @@ describe("ReferenceQueries", () => {
     expect(refs.customerHistory(customerId, 1)).toHaveLength(1);
   });
 
+  it("customerHistory excludes the case being handled (T20 defect: the agent called the current case a previous return)", () => {
+    const customerId = 514;
+    const labCount = refs.customerHistory(customerId, 100).length;
+    const repo = createCaseRepository(dataDir);
+    const earlier = repo.createCase(makeBundle({ customerId, businessDate: "2031-02-01", reasonCategory: "changed mind" }));
+    const current = repo.createCase(makeBundle({ customerId, businessDate: "2031-02-02", reasonCategory: "changed mind" }));
+
+    expect(refs.customerHistory(customerId, 100, { excludeCaseId: current })).toHaveLength(labCount + 1);
+    expect(refs.customerHistory(customerId, 100, { excludeCaseId: current })[0]).toEqual(
+      expect.objectContaining({ source: "app", date: "2031-02-01" }),
+    );
+    expect(refs.customerHistory(customerId, 100)).toHaveLength(labCount + 2);
+    expect(earlier).not.toBe(current);
+  });
+
   it("customerHistoryCounts aggregates lab and app rows for Jev", () => {
     const customerId = 513;
     const before = refs.customerHistoryCounts(customerId, 7);

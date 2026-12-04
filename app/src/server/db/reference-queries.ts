@@ -51,7 +51,8 @@ export interface CustomerHistoryCounts {
 export interface ReferenceQueries {
   orderWithItems(orderId: number): OrderWithItems | null;
   orderLookupView(orderId: number): OrderLookupView | null;
-  customerHistory(customerId: number, limit?: number): CustomerHistoryEntry[];
+  /** `excludeCaseId`: the case being handled, which must not count as its own history. */
+  customerHistory(customerId: number, limit?: number, opts?: { excludeCaseId?: string }): CustomerHistoryEntry[];
   customerHistoryCounts(customerId: number, productId?: number | null): CustomerHistoryCounts;
   product(productId: number): ProductRow | null;
   categories(): string[];
@@ -82,7 +83,7 @@ const APP_HISTORY = `SELECT c.business_date AS date, c.product_id AS productId, 
                             c.case_type AS type, c.reason_category AS reasonCategory,
                             fd.decision AS decision, fd.decision_source AS decisionSource
                      FROM cases c LEFT JOIN final_decisions fd ON fd.case_id = c.id
-                     WHERE c.customer_id = ? AND c.status IN ('open', 'closed')
+                     WHERE c.customer_id = ? AND c.status IN ('open', 'closed') AND c.id <> ?
                      ORDER BY c.business_date DESC, c.created_at DESC LIMIT ?`;
 
 type Row = Record<string, unknown>;
@@ -106,7 +107,7 @@ export function createReferenceQueries(dataDir?: string): ReferenceQueries {
     return { id: order.id, status: order.status, orderDate: order.order_date, customerId: order.customer_id, items };
   }
 
-  function customerHistory(customerId: number, limit = 20): CustomerHistoryEntry[] {
+  function customerHistory(customerId: number, limit = 20, opts: { excludeCaseId?: string } = {}): CustomerHistoryEntry[] {
     const historical: CustomerHistoryEntry[] = (lab().prepare(Q2_COMPLAINTS).all(customerId, limit) as Row[]).map(
       (r) => ({
         source: "historical",
@@ -119,7 +120,7 @@ export function createReferenceQueries(dataDir?: string): ReferenceQueries {
         decisionSource: r.decisionSource as DecisionSource | null,
       }),
     );
-    const fromApp: CustomerHistoryEntry[] = (app().prepare(APP_HISTORY).all(customerId, limit) as Row[]).map((r) => ({
+    const fromApp: CustomerHistoryEntry[] = (app().prepare(APP_HISTORY).all(customerId, opts.excludeCaseId ?? "", limit) as Row[]).map((r) => ({
       source: "app",
       date: String(r.date),
       productId: r.productId as number | null,

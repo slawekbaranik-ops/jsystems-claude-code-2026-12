@@ -37,7 +37,7 @@ export function createChatTools(deps: ChatToolDeps) {
       description:
         "Zwraca dotychczasowe zwroty i reklamacje klienta (maks. 20, najnowsze pierwsze): data, produkt, typ, kategoria przyczyny, decyzja, źródło.",
       inputSchema: z.object({ customerId: z.number().int().positive() }),
-      execute: async ({ customerId }) => refs().customerHistory(customerId, 20),
+      execute: async ({ customerId }) => refs().customerHistory(customerId, 20, { excludeCaseId: deps.caseId }),
     }),
 
     search_product_cards: tool({
