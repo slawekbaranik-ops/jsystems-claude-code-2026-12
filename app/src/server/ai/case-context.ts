@@ -6,6 +6,7 @@ import {
   CASE_TYPE_LABELS,
   DECISION_LABELS,
   EQUIPMENT_CATEGORY_LABELS,
+  JEV_NEXT_STEP_LABELS,
   JEV_QUESTION_LABELS,
   REASON_CATEGORY_LABELS,
   ROUTE_LABELS,
@@ -35,17 +36,28 @@ function thresholdText(j: EvaluatedJudgment): string {
   return `próg: tak od ${Math.round((t.yesMin ?? 0) * 100)}%, nie do ${Math.round((t.noMax ?? 0) * 100)}%`;
 }
 
+const VALUE_PL: Record<string, string> = {
+  yes: "Tak",
+  no: "Nie",
+  uncertain: "Niepewne",
+  ...DECISION_LABELS,
+  ...JEV_NEXT_STEP_LABELS,
+};
+const valuePl = (v: string) => VALUE_PL[v] ?? v;
+
 function judgmentLine(j: EvaluatedJudgment): string {
   const label = JEV_QUESTION_LABELS[j.questionKey];
   if (j.refusal !== null) return `- ${label}: model odmówił odpowiedzi (${j.refusal}); próg niespełniony`;
-  const pct = j.displayPercent === null ? "brak" : `${Math.round(j.displayPercent)}%`;
+  // displayPercent is a 0–1 fraction (P(yes), 1 − P(yes) for "no", or the top choice), same as the panel.
+  const pct = j.displayPercent === null ? "brak" : `${Math.round(j.displayPercent * 100)}%`;
+  const value = valuePl(j.value);
   const probs =
     j.type === "choice" && j.probabilities
       ? ` (rozkład: ${Object.entries(j.probabilities)
-          .map(([k, p]) => `${k} ${Math.round(p * 100)}%`)
+          .map(([k, p]) => `${valuePl(k)} ${Math.round(p * 100)}%`)
           .join(", ")})`
       : "";
-  return `- ${label}: wartość "${j.value}", prawdopodobieństwo ${pct}${probs}, ${thresholdText(j)}, próg ${
+  return `- ${label}: ${value}, prawdopodobieństwo ${pct}${probs}, ${thresholdText(j)}, próg ${
     j.passed ? "spełniony" : "niespełniony"
   }`;
 }

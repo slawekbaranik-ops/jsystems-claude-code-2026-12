@@ -72,8 +72,22 @@ function makeDto(overrides: Partial<CaseDTO> = {}): CaseDTO {
           refusal: null,
           value: "yes",
           probability: 0.91,
-          displayPercent: 91,
+          displayPercent: 0.91,
           threshold: { yesMin: 0.8, noMax: 0.2 },
+          passed: true,
+          used: true,
+        },
+        {
+          questionKey: "next_step",
+          type: "choice",
+          pYes: null,
+          probabilities: { decide_automatically: 0.04, send_to_human: 0.78, ask_customer: 0.18 },
+          confidence: 0.8,
+          refusal: null,
+          value: "send_to_human",
+          probability: 0.78,
+          displayPercent: 0.78,
+          threshold: { minTop: 0.67 },
           passed: true,
           used: true,
         },
@@ -120,7 +134,10 @@ describe("buildCaseContext", () => {
   it("lists Jev judgments, proposal labels and warnings; returns the product card", () => {
     const ctx = buildCaseContext(makeDto(), kb, POLICIES_DIR);
     expect(ctx.cardText).toContain("Nagłe wyłączenia");
-    expect(ctx.contextBlock).toContain("91%");
+    expect(ctx.contextBlock).toContain("Tak, prawdopodobieństwo 91%");
+    expect(ctx.contextBlock).not.toMatch(/wartość "(yes|no)"/);
+    expect(ctx.contextBlock).toContain("Przekaż człowiekowi, prawdopodobieństwo 78%");
+    expect(ctx.contextBlock).not.toMatch(/send_to_human|decide_automatically|ask_customer/);
     expect(ctx.contextBlock).toContain("Akceptacja");
     expect(ctx.contextBlock).toContain("Decyzja automatyczna");
     expect(ctx.contextBlock).toContain("Zgłoszenie odpowiada znanej wadzie kwalifikującej do uznania.");
