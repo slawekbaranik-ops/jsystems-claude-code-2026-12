@@ -249,3 +249,11 @@ The jsdom component tests use data objects, not network mocks. They do not invol
 - TAC-004-03: The client bundle (`.next/static`) contains no imports of `node:sqlite`, `sharp` or `src/server/**` (build fails on violation via the `server-only` package import in server modules).
 - TAC-004-04: All visible UI strings on the four Phase 1 screens are Polish. A Playwright check on the rendered page text finds no English words from a small deny-list ("Submit", "Loading", "Error", "Send").
 - TAC-004-05: The primary button background is `#800000` and the logo is rendered in the top bar (asserted by Playwright computed style + screenshot comparison in manual QA).
+
+---
+
+## 9. Verification notes (R1 and T02, 2026-12-04)
+
+- The shadcn AI Elements patterns are composition examples, not installable components. T02 installed their primitives (`message-scroller`, `message`, `bubble`, `input-group`, `attachment`, `dropdown-menu`, `trace`, `code-block`, `collapsible`, `item`). The chat tasks compose Chat, Message, Prompt Input, Tool and Confirmation from the pattern pages in `src/components/chat/` and `src/components/case/`.
+- The Message pattern does not render `UIMessage.parts` itself; our part switch (§3.2) does. Markdown uses **Streamdown** (installed).
+- `shadcn init` produced style `base-nova`; brand tokens override its CSS variables (§3.5). `TooltipProvider` must wrap the app in `layout.tsx` (T16).
