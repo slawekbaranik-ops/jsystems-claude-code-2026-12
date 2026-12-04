@@ -22,7 +22,7 @@
 | Application | `app/` contains only `README.md`. There is no `package.json`, no tests and no entry point, so there is no baseline test failure. | `ls app` |
 | Reference data | `course-materials/exercise-data/load-sqlite.mjs` builds `lab.db`: products 60, customers 800, orders 5042, order_items 6880, complaints 435 | Loader run in a scratch folder |
 | Runtime | Node v24.22.1, npm 11.19.1 (npm is the package manager; pnpm is absent) | `node --version`, `npm --version` |
-| OpenRouter | `OPENROUTER_API_KEY` in the Windows User environment works (`GET /api/v1/key` → 200). The key is rotated before execution, because its value was shown in chat. | `curl … /api/v1/key` (status only) |
+| OpenRouter | `OPENROUTER_API_KEY` in the Windows User environment works (`GET /api/v1/key` → 200). The key is rotated before the Phase 1 PR (RG-3), because its value was shown in chat. | `curl … /api/v1/key` (status only) |
 | GitHub | `gh` 2.103.3, logged in as the fork owner (ADMIN). Issues are enabled on the fork before T00. | `gh auth status`, `gh repo view` |
 | OpenCode | v2.2.5. `opencode run` supports `-m`, `-f`, `--auto`, `--format json` and `--title`. The models `openrouter/openai/gpt-6-luna`, `opencode/deepseek-v4.1-flash-free` and `opencode/mimo-v2.6-flash-free` are available. | `opencode run --help`, `opencode models` |
 | Playwright CLI | `@playwright/cli` 0.1.25, installed globally | `npm ls -g` |
@@ -219,10 +219,10 @@ The main external dependency is OpenRouter: credits, limits and the Decisions AP
 
 | Gate | When | The human |
 |---|---|---|
-| RG-0 | Before T00 | Approves the plan, pushes `main` and `APP-Implementation`, merges PR #1, enables Issues and rotates the OpenRouter key |
+| RG-0 | Before T00 | Approves the plan, pushes `main` and `APP-Implementation`, merges PR #1 (or authorizes the orchestrator to merge it with `gh pr merge 1 --merge`), and enables Issues in the GitHub settings (the `gh` token cannot change repo settings) |
 | RG-1 | After T06 | Approves the text of the returns and complaints policies |
 | RG-2 | After T18 | Approves the eval labels and the tuned thresholds |
-| RG-3 | After T20 | Authorizes the push and the Phase 1 PR, then merges |
+| RG-3 | After T20 | Rotates the OpenRouter key (T00-style 200 check follows), authorizes the push and the Phase 1 PR, then merges |
 | RG-4 / RG-5 | End of Phase 2 / 3 | As RG-3 |
 
 ---
