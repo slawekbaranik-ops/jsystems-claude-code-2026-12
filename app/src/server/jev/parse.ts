@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { JEV_QUESTION_KEYS, type JevQuestionKey } from "@/shared/enums";
+import { DECISIONS, JEV_NEXT_STEPS, JEV_QUESTION_KEYS, type JevQuestionKey } from "@/shared/enums";
 import type { RawJudgment } from "@/shared/jev";
 
 const unit = z.number().min(0).max(1);
@@ -32,6 +32,11 @@ const EXPECTED_TYPE: Record<JevQuestionKey, "noul" | "choice"> = {
   user_caused_damage: "noul",
   recommended_decision: "choice",
   next_step: "choice",
+};
+
+const CHOICE_LABELS: Record<string, readonly string[]> = {
+  recommended_decision: DECISIONS,
+  next_step: JEV_NEXT_STEPS,
 };
 
 export type ParsedJev =
@@ -79,6 +84,11 @@ export function parseJevResponse(body: unknown): ParsedJev {
     } else {
       const a = choiceAnswer.safeParse(raw);
       if (!a.success) return { ok: false, reason: `malformed_answer:${key}` };
+      const allowed = CHOICE_LABELS[key] ?? [];
+      // An unknown top label (or unknown distribution key) would otherwise reach routing as a bogus decision.
+      if (!allowed.includes(a.data.choice) || !Object.keys(a.data.probabilities).every((k) => allowed.includes(k))) {
+        return { ok: false, reason: `malformed_answer:${key}` };
+      }
       judgments.push({
         questionKey: key,
         type: "choice",

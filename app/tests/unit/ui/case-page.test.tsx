@@ -380,3 +380,28 @@ describe("CaseList", () => {
     expect(screen.getByRole("link", { name: /Nexon X15/ }).getAttribute("href")).toBe("/cases/c1");
   });
 });
+
+describe("MessageParts untrusted markdown (T21 finding 4)", () => {
+  const textMessage = (text: string): AppUIMessage =>
+    ({ id: "m-md", role: "assistant", metadata: meta("normal"), parts: [{ type: "text", text, state: "done" }] }) as AppUIMessage;
+
+  it("renders no remote image from model text", () => {
+    const { container } = render(
+      <MessageParts message={textMessage("Tekst ![x](https://evil.example/a.png?d=1) koniec")} />,
+    );
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.innerHTML).not.toContain("evil.example/a.png");
+  });
+
+  it("renders no data: image", () => {
+    const { container } = render(<MessageParts message={textMessage("![x](data:image/png;base64,AAAA)")} />);
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("does not keep a javascript: link href", () => {
+    const { container } = render(<MessageParts message={textMessage("[klik](javascript:alert(1))")} />);
+    for (const a of Array.from(container.querySelectorAll("a"))) {
+      expect(a.getAttribute("href") ?? "").not.toMatch(/^javascript:/i);
+    }
+  });
+});

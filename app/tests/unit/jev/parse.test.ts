@@ -74,3 +74,23 @@ describe("parseJevResponse", () => {
     expect(j.probabilities).toBeNull();
   });
 });
+
+describe("parseJevResponse label validation (T21 finding 8)", () => {
+  it("is malformed when recommended_decision has an unknown label", () => {
+    const b = body();
+    const a = b.answers.recommended_decision as { choice: string; probabilities: Record<string, number> };
+    a.choice = "full_refund";
+    a.probabilities = { full_refund: 0.9, reject: 0.1 };
+    const r = parseJevResponse(b);
+    expect(r).toEqual({ ok: false, reason: "malformed_answer:recommended_decision" });
+  });
+
+  it("is malformed when next_step has an unknown label", () => {
+    const b = body();
+    const a = b.answers.next_step as { choice: string; probabilities: Record<string, number> };
+    a.choice = "escalate";
+    a.probabilities = { escalate: 0.8, send_to_human: 0.2 };
+    const r = parseJevResponse(b);
+    expect(r).toEqual({ ok: false, reason: "malformed_answer:next_step" });
+  });
+});

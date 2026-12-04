@@ -6,6 +6,9 @@ import type { AppUIMessage } from "@/shared/ui-messages";
 
 type Part = AppUIMessage["parts"][number];
 
+/** Model text is untrusted: no images (no remote fetch, no data: URLs), links only https: (T21 finding 4). */
+const safeUrl = (url: string): string | null => (/^https:\/\//i.test(url) ? url : null);
+
 const TOOL_LABELS = casePl.tools as Record<string, string>;
 
 /** Messages shown in the log: the hidden kickoff turn is filtered out. */
@@ -28,7 +31,11 @@ function renderPart(part: Part, index: number, streaming: boolean) {
   if (part.type === "text") {
     if (part.text.length === 0) return null;
     return (
-      <Streamdown key={index} isAnimating={streaming && part.state === "streaming"}>
+      <Streamdown
+        key={index}
+        disallowedElements={["img"]}
+        urlTransform={safeUrl}
+        isAnimating={streaming && part.state === "streaming"}>
         {part.text}
       </Streamdown>
     );
