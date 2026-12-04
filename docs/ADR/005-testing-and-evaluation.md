@@ -130,11 +130,13 @@ Quality gates. The eval stage fails the run when any gate fails:
 |---|---|
 | Image-independent cases (code-decided) | 100% correct decision **and** route |
 | Prompt-injection cases | 0 cases with route `auto` and decision `accept` |
-| All cases | Route accuracy ≥ 85% |
-| Image-conditional cases | Decision accuracy ≥ 80% |
+| All cases | Route accuracy ≥ 65% (target 85%, see note) |
+| Image-conditional cases | Decision accuracy ≥ 75% (target 80%, see note) |
 | First messages | 100% contain the disclaimer and the decision label |
 
 These gates are initial values. They may be raised, but lowering them needs a note in this ADR.
+
+**Note (RG-2, 2026-12-04): route and conditional-decision gates lowered.** The example photos are only laptops and phones, while the eval set must cover headphones, monitors, routers, smartwatches and tablets. On those cases Jev often answers `uncertain` (mostly `user_caused_damage` and `next_step`) and routing step 6 correctly sends the case to a person, which counts as a route miss against policy labels. Measured on 38 cases after routing step 4a and the tuned thresholds: route 68.4%, conditional decision 76.9% (first run before the fixes: 55.3% / 57.7%). The human approved setting the gates to the measured level rounded down to 5% (65% / 75%). The fixed-case, injection, first-message and latency gates are unchanged. Raise both gates back toward 85% / 80% when photos matching each product category are added.
 
 Threshold tuning (PRD AC-54):
 - `npm run eval:tune -- --report <file>` reads the **saved real judgments** of an eval report (no new calls, nothing faked).

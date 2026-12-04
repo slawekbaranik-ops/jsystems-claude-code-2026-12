@@ -11,7 +11,8 @@
     "db:seed": "node scripts/seed.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "test": "node scripts/test-runner.mjs",
-    "test:capture": "node scripts/capture.mjs"
+    "test:capture": "node scripts/capture.mjs",
+    "eval:tune": "node scripts/eval-tune.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.195",
@@ -48,6 +49,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "jiti": "^2.7.0",
     "jsdom": "^31.0.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
