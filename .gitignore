@@ -42,3 +42,4 @@ playwright/.cache/
 .playwright-cli/
 # Installed agent skills (restored from skills-lock.json)
 .agents/skills/
+data/uploads/
