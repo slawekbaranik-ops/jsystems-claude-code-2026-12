@@ -45,3 +45,4 @@ playwright/.cache/
 data/uploads/
 app/eval/reports/
 app/data/
+.playwright-mcp/
