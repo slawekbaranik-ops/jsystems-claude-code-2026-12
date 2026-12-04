@@ -1,17 +1,17 @@
-# Design Guidelines (JSystems brand)
+# Design Guidelines: JSystems brand
 
-Extracted from <https://jsystems.pl/> on 2026-12-03 with the `create-design-system` skill (Playwright CLI, headed Chrome, non-essential cookies rejected). The machine-readable source of truth is [`assets/design-tokens.json`](../assets/design-tokens.json).
+Extracted from https://jsystems.pl/ on 2026-12-03 with the `create-design-system` skill (Playwright CLI, Chrome, 1440px viewport, cookie consent denied). The machine-readable source of truth is [`assets/design-tokens.json`](../assets/design-tokens.json).
 
 ## Assets
 
-| Asset | Path | Notes |
-|---|---|---|
-| Homepage reference | [`assets/homepage.png`](../assets/homepage.png) | Full-page screenshot, 1474 px wide. A middle section ("Dowiedz się dlaczego warto nas wybrać") shows blank because its scroll-triggered animation does not render in full-page capture. The small floating cookie-settings and chat buttons are site widgets, not part of the design. |
-| Logo (coloured) | [`assets/logo.svg`](../assets/logo.svg) | 230×72 SVG, grey `#656263` wordmark with a red `#ED1C24` accent. Identical to [`assets/brand/jsystems.svg`](../assets/brand/jsystems.svg). |
-| Favicon | [`assets/favicon.png`](../assets/favicon.png) | PNG served by the site as `rel="icon"`. |
-| Design tokens | [`assets/design-tokens.json`](../assets/design-tokens.json) | Colours, typography, spacing, radii, shadows, components. |
+| File | Purpose |
+|---|---|
+| [`../assets/homepage.png`](../assets/homepage.png) | Full-page reference screenshot of the homepage (clean, no overlays) |
+| [`../assets/logo.svg`](../assets/logo.svg) | Colored wordmark (230×72, grey `#656263` + red `#ED1C24`) |
+| [`../assets/favicon.png`](../assets/favicon.png) | Favicon: red/grey dot mark |
+| [`../assets/design-tokens.json`](../assets/design-tokens.json) | Design tokens (colors, type, spacing, radii, components) |
 
-> The logo, favicon and any brand assets belong to JSystems. Verify usage rights before using or redistributing them outside this course.
+> Logo and favicon are JSystems brand assets. Verify usage rights before using or redistributing them.
 
 ## Colors
 
@@ -19,108 +19,96 @@ Extracted from <https://jsystems.pl/> on 2026-12-03 with the `create-design-syst
 
 | Token | Hex | Usage |
 |---|---|---|
-| `brand.primary` | `#800000` | Main brand maroon: primary buttons, active nav link ("Kontakt"), H1, links, promo bar, contact section background |
-| `brand.primaryBright` | `#C00000` | End stop of brand gradients (e.g. the "HOT" badge) |
-| `brand.logoRed` | `#ED1C24` | Logo accent only |
+| `brand.primary` | `#800000` | Main UI color: primary buttons, search button, active nav, brand text, contact band, promo bar |
+| `brand.primaryTranslucent` | `rgba(128,0,0,0.92)` | Top promo bar |
+| `brand.logoRed` | `#ED1C24` | Only inside the logo / favicon mark; do not use for UI |
 | `brand.logoGrey` | `#656263` | Logo wordmark |
-| `brand.accentBlue` | `#1976D2` | Secondary CTA ("Szkolenie dedykowane dla Twojego zespołu"), gradient with `#1565C0` |
-| `brand.success` | `#2E7D32` | "Termin gwarantowany" badge text, on `#E8F5E9` |
-| `brand.successBright` | `#4CAF50` | Status dots and icons on dark backgrounds |
-| `brand.warning` | `#EDC82B` | Rating stars and highlights |
-| `brand.error` / `text.price` | `#FF7A7A` | Prices on dark backgrounds. Use it for error text on dark surfaces too. |
+| `brand.accent` | `#EDC82B` | Rating stars |
+| `brand.success` | `#2E7D32` | "Gwarantowany" (guaranteed) badge text |
+| `brand.error` | `#C23B3B` | Error / strike-through prices |
+| `brand.warning` | `#F57F17` | Warning states |
+| `brand.info` | `#006EE9` | Informational accents |
 
 ### Backgrounds
 
 | Token | Value | Usage |
 |---|---|---|
-| `background.default` | `#FFFFFF` | Page body, header card |
-| `background.light` | `#F5F5F5` | Light panels |
-| `background.dark` | `#0B0F1A` | Dark content sections ("Najbliższe terminy gwarantowane") |
-| `background.darkSurface` | `#111827` | Cards on dark sections |
-| `background.promoBar` | `rgba(128,0,0,0.92)` | Top promo bar |
-| `background.glass` | `rgba(255,255,255,0.15)` | Glass badges and rows on dark backgrounds |
-| `background.successTint` | `#E8F5E9` | Success badge |
-| `background.warningTint` | `#FFF8E1` | Warning badge |
+| `background.default` | `#FFFFFF` | Light sections, cards, inputs |
+| `background.dark` | `#0B0F1A` | Dark sections ("Najbliższe terminy gwarantowane", course grid) |
+| `background.darkAlt` | `#111827` | Rows / panels inside dark sections |
+| `background.light` | `#F5F5F5` | Subtle light surfaces |
+| `background.successSoft` | `#E8F5E9` | Guaranteed badge background |
+| `background.glass` | `rgba(255,255,255,0.15)` | Glass pills/chips on dark/hero backgrounds |
+| `background.glassSubtle` | `rgba(255,255,255,0.04)` | Cards on dark sections |
 
 ### Text
 
 | Token | Value | Usage |
 |---|---|---|
-| `text.primary` | `#000000` | Body and navigation on light backgrounds |
-| `text.input` | `#333333` | Input text |
-| `text.onDark` | `#FFFFFF` | Text on maroon and dark sections |
-| `text.onDarkHeading` | `#F0F0F0` | Section headings on dark backgrounds |
-| `text.onDarkMuted` | `rgba(255,255,255,0.6)` | Secondary text on dark backgrounds |
+| `text.primary` | `#000000` | Body text on light |
+| `text.secondary` | `#333333` | Inputs, secondary copy |
+| `text.muted` | `#888888` | Captions |
+| `text.onDark` | `#FFFFFF` | Headings/body on dark and maroon |
+| `text.onDarkSecondary` / `Muted` / `Subtle` | white at 85% / 60% / 50% | Hierarchy on dark sections |
+| `text.priceOnDark` | `#FF7A7A` | Prices on dark rows |
 
 ## Typography
 
-- **Font family:** `"Poppins", "Poppins Fallback", Arial, sans-serif`
-- **Source:** Google Fonts CDN, not self-hosted. Load it with `https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&display=swap` (or `next/font/google` in Next.js). No font files were downloaded, so nothing is stored under `assets/fonts/`. Poppins is SIL Open Font License.
-- The site defines a metric-adjusted `"Poppins Fallback"` face (local Arial with `size-adjust: 108.6%`) to limit layout shift while Poppins loads.
-- **Icons:** the site uses Font Awesome 6 Free (self-hosted icon font). For the app, prefer an SVG icon set such as Lucide or Font Awesome via npm.
+- **Family:** `Poppins, "Poppins Fallback", Arial, sans-serif`. Poppins loads from **Google Fonts** (weights 400, 500, 700, 800; italic 400, 700). It was not downloaded: it is a third-party CDN font, and you can load it the same way via `https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&display=swap` (Poppins is OFL-licensed).
+- The site defines a metric-matched `@font-face "Poppins Fallback"` using local Arial with `size-adjust` (~104–109%) to limit layout shift.
+- **Icons:** Font Awesome 6 Free (self-hosted by the site; not copied). Use the official Font Awesome package if icons are needed.
+- No custom brand font files were downloaded.
 
-| Weight | Value | Usage |
-|---|---|---|
-| Regular | 400 | Body text |
-| Medium | 500 | Inputs |
-| Semibold | 600 | Secondary buttons |
-| Bold | 700 | Navigation, buttons, H1, H3, badges |
-| Extrabold | 800 | Section headings (H2), prices |
-| Black | 900 | Uppercase hero motto |
+| Role | Size | Weight | Line height |
+|---|---|---|---|
+| Hero highlight / pill text | 25.6px, uppercase | 800 | normal |
+| Section / card title (H2) | 22px | 800 | 28.6px (1.3) |
+| Sub-heading (H3) | 18px | 700 | 22.5px (1.25) |
+| Nav (primary) | 18px | 700 | normal |
+| Nav (secondary), buttons | 16–17px | 500–700 | normal |
+| Body | 16px | 400 | normal |
+| Badges, inputs small | 14px | 500–700 | 14px |
+| Contact numbers | 28px | 800 | 28px |
 
-| Size token | Value | Example |
-|---|---|---|
-| `xxs` | 9px | "HOT" badge |
-| `sm` | 14px | Inputs |
-| `base` | 16px | Body |
-| `md` | 18px | Navigation, card titles, badges |
-| `lg` | 22px | H2 in cards, large CTA |
-| `xl` | 26px | Section heading (medium) |
-| `2xl` | 32px | Section heading (large) |
-| `3xl` | 34px | Contact section heading |
-| `4xl` | 42px | H1 |
-
-Uppercase labels use letter spacing: badges `1.5px`, hero motto `4px`. Headings and buttons use `0.5px`.
+Weight scale: 400 regular, 500 medium, 600 semibold, 700 bold, 800 extrabold. Headings are heavy (700–800); the brand reads bold.
 
 ## Spacing
 
-The base unit is **4px**. Common values: 8, 12, 16, 20, 24, 28, 32, 40, 50 and 60px. The header uses `20px 50px`, buttons use `10–22px` vertical × `28–60px` horizontal, and large sections use `90px` vertical padding.
+Base unit **4px**; common values 8, 12, 16, 20, 24, 32, 40, 50px. Sections use generous vertical padding: 70px (light sections) to 90px (contact band). Header padding is `20px 50px`. Content containers cap at **1100px**.
 
 ## Border radius
 
 | Token | Value | Usage |
 |---|---|---|
-| `none` | 0 | Search submit button (square right edge joined to the input) |
-| `xs` | 4px | Small badges ("HOT") |
-| `sm` | 8px | Small controls |
-| `md` | 12px | Inner panels |
-| `lg` | 16px | Cards, course tiles |
-| `xl` | 20px | Large containers, the hero card |
-| `pill` | 50px | **Default for buttons, badges, inputs and the hero motto.** It is the most frequent radius on the site. |
-| `circle` | 50% | Carousel arrows, avatars, icon buttons |
+| `none` | 0 | Search button, full-bleed bands |
+| `sm` | 6px | Small chips |
+| `md` | 8px | Inputs and textarea |
+| `lg` | 12px | Course cards on dark |
+| `xl` | 16px | Feature cards / panels (very common) |
+| `badge` | 20px | Status badges |
+| `pill` | 50px | **All CTA buttons**: the dominant radius |
+| `circle` | 50% | Icon buttons, carousel arrows, avatars |
 
 ## Components
 
-- **Promo bar:** full width, `rgba(128,0,0,0.92)`, white text 17px/700 with `0.5px` tracking. Phone number and email on the right with circular icon chips.
-- **Header and nav:** a white rounded card (`20px` radius) over the hero image. Logo on the left, a pill search input, and nav links in Poppins 18px/700 black. The active or contact link uses `#800000`. "HOT" badge: maroon gradient, 9px, 4px radius.
-- **Hero motto:** a maroon pill containing uppercase 900-weight text with a silver gradient (`#E0E0E0 → #F5F5F5`) and 4px tracking.
-- **Search:** a white input with a maroon magnifier icon joined to a square maroon "Szukaj" button (16px/700, `16px 30px`).
-- **Primary button:** `#800000` background, white text, 50px radius, `14px 50px`, 20px/700, maroon glow shadow `0 4px 25px rgba(128,0,0,0.3)`.
-- **Secondary button:** white background, maroon text, 50px radius, `12px 35px`, 17px/600. On dark backgrounds add the shadow `0 4px 20px rgba(0,0,0,0.2)`.
-- **Outline button on maroon:** transparent with a 1px white border and white text, 50px radius.
-- **Accent CTA:** blue gradient `#1565C0 → #1976D2`, white 22px/800, 50px radius. Use it sparingly for a secondary path.
-- **Dark section and cards:** section `#0B0F1A`, cards `#111827` with 16px radius, headings `#F0F0F0` 800 weight, prices `#FF7A7A` 800 weight.
-- **Badges:** glass (`rgba(255,255,255,0.15)`, 1px `rgba(255,255,255,0.3)` border, uppercase, 1.5px tracking) on dark backgrounds. Success (`#E8F5E9` / `#2E7D32`) for confirmed status.
-- **Inputs:** white, `#333` text 14px/500, pill radius, `8px 14px` padding.
-- **Contact section:** maroon `#800000` with a subtle particle texture, white 34px/800 heading, large white outline button.
+- **Promo bar:** full width, `rgba(128,0,0,0.92)`, white 16px text, padding `11px 24px`, sits above the header.
+- **Header:** transparent over the hero, logo at left (230×72), nav at right: 18px/700 black items, active/"HOT" items in `#800000`; secondary links 16px/500; small search input.
+- **Primary button:** `#800000` bg, white text, pill radius 50px, 700 weight, padding ~`14px 36px`.
+- **Inverse button** (on maroon/dark/hero): white bg, `#800000` text, pill, `0 4px 25px rgba(0,0,0,.25)` shadow, padding `14px 40px`, 18px/700.
+- **Card button** ("Przejdź"): white bg, maroon text, pill, `12px 35px`, 17px/600.
+- **Search button:** maroon, square corners, `16px 30px`, 700, attached to a white input.
+- **Icon/carousel button:** white circle, maroon icon, 1px `#E6E6E6` border, `0 4px 14px rgba(0,0,0,.12)` shadow.
+- **Inputs / textarea:** white, no border, 8px radius, `14px 18px` padding, 16px text; placed on the maroon contact band.
+- **Dark section:** `#0B0F1A` background with white 22px/800 titles, rows on `#111827`, cards `rgba(255,255,255,.04)` with `1px rgba(255,255,255,.08)` border and 12px radius.
+- **Status badge "Gwarantowany":** `#E8F5E9` bg, `#2E7D32` text, 14px/700, 20px radius, `5px 13px`.
+- **Contact band / footer top:** `#800000` with a subtle particle texture, white 28px/800 phone/email links, centered layout.
 
 ## Logo usage
 
-- Use [`assets/logo.svg`](../assets/logo.svg) at its natural 230×72 ratio. The header shows it about 207px wide.
-- On light backgrounds use the coloured version as is.
-- On dark or maroon backgrounds the site renders it **white** using the CSS filter `filter: brightness(0) invert(1);`. No separate inverted SVG is published, so use that filter.
-- Keep clear space of at least half the logo height around it. Do not recolour the red accent.
+- Use [`assets/logo.svg`](../assets/logo.svg) at top left of the header on light or transparent backgrounds, at its natural 230×72 ratio (min. ~140px wide).
+- The logo has grey text (`#656263`), which has poor contrast on dark or maroon backgrounds. No inverted variant was found on the homepage; on dark surfaces use a white-filled copy (replace the `#656263` fills with `#FFFFFF`, keep the red mark) and verify it with the brand owner.
+- Don't recolor the red mark (`#ED1C24`) to maroon, and don't stretch it.
 
 ## Visual style summary
 
-JSystems looks like a confident, premium training brand. A deep maroon (`#800000`) carries every key action and contrasts with white and near-black (`#0B0F1A`) sections. Typography is Poppins throughout, set heavy (700–900) for headings and CTAs, with uppercase, letter-spaced labels for emphasis. Shapes are soft and friendly: pill-shaped buttons, badges and inputs, and 16–20px rounded cards. Dark sections use translucent "glass" surfaces and glowing shadows, which give a modern, tech-oriented feel suited to IT and AI training.
+JSystems presents itself as a confident, professional IT and AI training provider. A deep **maroon (`#800000`)** carries all calls to action and brand bands, set against crisp white sections and **near-black navy dark sections** that give AI/tech content a modern, premium feel. Typography is **Poppins in heavy weights (700–800)**, which makes headings bold and direct. The shapes are soft and friendly: pill-shaped buttons, 12–16px card radii and circular controls, with light glassmorphism (`rgba(255,255,255,.04–.15)`) on dark backgrounds. The overall tone is trustworthy and energetic, with conversion-focused CTAs.
