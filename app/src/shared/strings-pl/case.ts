@@ -1,0 +1,21 @@
+export const casePl = {
+  rules: "Reguły",
+  jev: "Model decyzyjny",
+  jevUnavailable: "Model decyzyjny niedostępny",
+  proposal: "Propozycja",
+  confirm: "Zatwierdź decyzję",
+  override: "Zmień decyzję",
+  save: "Zapisz",
+  cancel: "Anuluj",
+  closed: "Sprawa zamknięta",
+  send: "Wyślij",
+  decisionSaved: "Decyzja zapisana",
+  agentError: "Nie udało się wygenerować uzasadnienia. Spróbuj ponownie.",
+  retry: "Spróbuj ponownie",
+  tools: {
+    lookup_order: "Sprawdzam zamówienie…",
+    lookup_customer_history: "Sprawdzam historię reklamacji klienta…",
+    search_product_cards: "Przeszukuję karty produktów…",
+    publish_updated_proposal: "Aktualizuję propozycję…",
+  },
+} as const;
