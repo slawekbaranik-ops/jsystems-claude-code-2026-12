@@ -16,7 +16,7 @@ describe("migrations runner", () => {
   };
   afterAll(() => dirs.forEach(removeDir));
 
-  it("applies 0001_init once and is idempotent", () => {
+  it("applies 0001_init and 0002_analytics (T22 spec change: two migrations) once and is idempotent", () => {
     const db = new DatabaseSync(path.join(tmp(), "app.db"));
     runMigrations(db, realMigrations);
     runMigrations(db, realMigrations);
@@ -25,10 +25,13 @@ describe("migrations runner", () => {
       name: string;
       checksum: string;
     }[];
-    expect(rows).toHaveLength(1);
+    expect(rows).toHaveLength(2);
     expect(rows[0]!.version).toBe(1);
     expect(rows[0]!.name).toBe("0001_init");
     expect(rows[0]!.checksum).toMatch(/^[0-9a-f]{64}$/);
+    expect(rows[1]!.version).toBe(2);
+    expect(rows[1]!.name).toBe("0002_analytics");
+    expect(rows[1]!.checksum).toMatch(/^[0-9a-f]{64}$/);
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map(
       (r) => r.name,
     );
@@ -44,7 +47,11 @@ describe("migrations runner", () => {
         "final_decisions",
       ]),
     );
-    expect(tables).not.toContain("analytics_audit_log");
+    expect(tables).toEqual(expect.arrayContaining(["analytics_messages", "analytics_audit_log"]));
+    const views = (db.prepare("SELECT name FROM sqlite_master WHERE type='view'").all() as { name: string }[]).map(
+      (r) => r.name,
+    );
+    expect(views).toContain("v_case_outcomes");
     db.close();
   });
 

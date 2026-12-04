@@ -2,7 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-export type PromptName = "image-complaint" | "image-return" | "decision-return" | "decision-complaint" | "chat";
+export type PromptName = "image-complaint" | "image-return" | "decision-return" | "decision-complaint" | "chat" | "analytics";
 export type LoadedPrompt = { text: string; version: string };
 
 const VERSION_RE = /^<!--\s*version:\s*([^\s>]+)\s*-->\s*\n?/;

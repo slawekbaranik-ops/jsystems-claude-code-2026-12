@@ -20,12 +20,12 @@ describe("connections", () => {
     expect(getWriter(dataDir)).toBe(getWriter(dataDir));
   });
 
-  it("configures the writer with WAL, foreign keys and migrations", () => {
+  it("configures the writer with WAL, foreign keys and migrations (0001 + 0002 since T22)", () => {
     const w = getWriter(dataDir);
     expect((w.prepare("PRAGMA journal_mode").get() as { journal_mode: string }).journal_mode).toBe("wal");
     expect((w.prepare("PRAGMA foreign_keys").get() as { foreign_keys: number }).foreign_keys).toBe(1);
     expect((w.prepare("PRAGMA synchronous").get() as { synchronous: number }).synchronous).toBe(1);
-    expect(w.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()).toEqual({ n: 1 });
+    expect(w.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()).toEqual({ n: 2 });
   });
 
   const refWrites = [

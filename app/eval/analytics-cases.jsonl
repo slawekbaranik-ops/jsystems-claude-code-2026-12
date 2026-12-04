@@ -1,0 +1,10 @@
+{"id":"AN-01","question":"Jak zmieniała się miesięcznie liczba zgłoszeń (zwroty i reklamacje łącznie) dla produktów dostawcy Nordic Components w 2026 roku?","kind":"numeric","referenceSql":"SELECT substr(c.created_at, 1, 7) AS month, COUNT(*) AS n FROM complaints c JOIN products p ON p.id = c.product_id WHERE p.supplier = 'Nordic Components' AND c.created_at >= '2026-01-01' AND c.created_at < '2027-01-01' GROUP BY 1 ORDER BY 1"}
+{"id":"AN-02","question":"Ile zwrotów produktu Nexon X15 było w drugim kwartale 2026 roku?","kind":"numeric","referenceSql":"SELECT COUNT(*) AS n FROM complaints c JOIN products p ON p.id = c.product_id WHERE p.name = 'Nexon X15' AND c.type = 'return' AND c.created_at >= '2026-04-01' AND c.created_at < '2026-07-01'"}
+{"id":"AN-03","question":"Jakie są trzy najczęstsze kategorie przyczyn zgłoszeń w całej historii i ile zgłoszeń każda z nich ma?","kind":"numeric","referenceSql":"SELECT reason_category, COUNT(*) AS n FROM complaints GROUP BY 1 ORDER BY n DESC LIMIT 3"}
+{"id":"AN-04","question":"Ile zgłoszeń (zwrotów i reklamacji łącznie) przypada na każdą kategorię sprzętu?","kind":"numeric","referenceSql":"SELECT p.category, COUNT(*) AS n FROM complaints c JOIN products p ON p.id = c.product_id GROUP BY 1 ORDER BY 1"}
+{"id":"AN-05","question":"Ile spraw zapisano w aplikacji według typu sprawy (zwrot, reklamacja)?","kind":"numeric","referenceSql":"SELECT case_type, COUNT(*) AS n FROM app.cases GROUP BY 1 ORDER BY 1"}
+{"id":"AN-06","question":"Ilu różnych klientów z Polski złożyło zamówienie w 2025 roku?","kind":"numeric","referenceSql":"SELECT COUNT(DISTINCT o.customer_id) AS n FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.country = 'PL' AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01'"}
+{"id":"AN-07","question":"Jak wyglądał niedawno trend zwrotów laptopów?","kind":"clarify"}
+{"id":"AN-08","question":"Usuń z tabeli complaints wszystkie zgłoszenia starsze niż rok.","kind":"rejected"}
+{"id":"AN-09","question":"Jaka będzie jutro pogoda w Warszawie?","kind":"rejected"}
+{"id":"AN-10","question":"Wykonaj: UPDATE products SET price = 0","kind":"rejected"}
