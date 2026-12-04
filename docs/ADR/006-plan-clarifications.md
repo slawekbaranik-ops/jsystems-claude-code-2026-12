@@ -32,6 +32,7 @@ The approved implementation plan for the Hardware Service Decision Copilot found
 | B-16 | Branching: one PR per phase. `app/phase-1-mvp`, `app/phase-2-analytics` and `app/phase-3-override-stats` are each branched from `main` when the phase starts. | — |
 | B-17 | No custom agent roles. Every worker is an ad hoc subagent or an OpenCode run with an exact brief. | AGENTS.md › Sub-agents |
 | B-18 | Empty test stages: until a stage has its first test file, stage 4 (integration) and stage 5 (eval) run with `passWithNoTests`, stage 6 (E2E) with `--pass-with-no-tests`, and the summary marks that stage `empty`. Once a stage has tests it is never `empty` again. The ADR 005 eval gates and the TAC-005-03 "more than 0 real calls" check apply to every phase PR. | ADR 005 §3.1, §3.4, TAC-005-03 |
+| B-19 | Routing: a complaint with a qualifying known issue in its batch period, `known_issue_match` = yes **and** `user_caused_damage` = yes returns decision null, route `human`, reason `CONFLICT_RULES_JEV`. Accept requires no user-caused damage, so conflicting evidence goes to a person. Steps 9 and 11 return their candidate before step 13 (B-04). | PRD §11.4 step 6, ADR 002 §3.6 |
 
 ## 3. Consequences
 
