@@ -34,6 +34,8 @@ export interface DecisionPanelProps {
   dto: CaseDTO;
   proposal: Proposal;
   history: Proposal[];
+  /** True while the chat is submitted/streaming (confirm stays disabled). */
+  chatBusy?: boolean;
   onConfirm: ConfirmHandler;
   onOverride: OverrideHandler;
 }
@@ -198,7 +200,7 @@ function FinalDecisionBlock({ dto }: { dto: CaseDTO }) {
 }
 
 /** Decision panel (PRD §9.3): header, rules, Jev, proposal, warnings, actions or final decision. */
-export function DecisionPanel({ dto, proposal, history, onConfirm, onOverride }: DecisionPanelProps) {
+export function DecisionPanel({ dto, proposal, history, chatBusy = false, onConfirm, onOverride }: DecisionPanelProps) {
   const closed = dto.finalDecision !== null || dto.status === "closed";
   // CaseService stores every form-vs-order mismatch as a Polish warning too (T14), so warnings alone are complete.
   const warnings = dto.warnings;
@@ -283,6 +285,8 @@ export function DecisionPanel({ dto, proposal, history, onConfirm, onOverride }:
           route={proposal.route}
           decision={proposal.decision}
           closed={false}
+          chatBusy={chatBusy}
+          proposalId={proposal.id}
           onConfirm={onConfirm}
           onOverride={onOverride}
         />

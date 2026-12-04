@@ -12,6 +12,7 @@ const STATUS: Record<RepositoryErrorCode, number> = {
   case_closed: 409,
   reason_required: 400,
   case_not_found: 404,
+  proposal_changed: 409,
 };
 const MSG_REASON = "Podaj powód zmiany decyzji";
 

@@ -176,13 +176,21 @@ describe("prompt injection in the description (real LLM)", () => {
 
 describe("decision route (AC-29, AC-44..46)", () => {
   it("confirm on a route-auto proposal returns 200 with decision_source ai; a second confirm returns 409 already_decided", async () => {
-    const res = await decide(expiredId, { action: "confirm" });
+    const before = await dtoOf(expiredId);
+    const stale = await decide(expiredId, { action: "confirm", proposalId: "stale-proposal-id" });
+    expect(stale.status).toBe(409);
+    const staleBody = (await stale.json()) as { error: { code: string; message: string } };
+    expect(staleBody.error.code).toBe("proposal_changed");
+    expect(staleBody.error.message).toBe("Propozycja zmieniła się – odśwież sprawę i sprawdź nową propozycję.");
+    expect((await dtoOf(expiredId)).status).toBe("open");
+
+    const res = await decide(expiredId, { action: "confirm", proposalId: before.currentProposal.id });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { decision: string; decisionSource: string };
     expect(body.decision).toBe("reject");
     expect(body.decisionSource).toBe("ai");
 
-    const again = await decide(expiredId, { action: "confirm" });
+    const again = await decide(expiredId, { action: "confirm", proposalId: before.currentProposal.id });
     expect(again.status).toBe(409);
     expect(((await again.json()) as { error: { code: string } }).error.code).toBe("already_decided");
 
@@ -217,7 +225,7 @@ describe("decision route (AC-29, AC-44..46)", () => {
     const dto = await dtoOf(returnId);
     expect(dto.currentProposal.route).toBe("human");
 
-    const confirm = await decide(returnId, { action: "confirm" });
+    const confirm = await decide(returnId, { action: "confirm", proposalId: dto.currentProposal.id });
     expect(confirm.status).toBe(409);
     expect(((await confirm.json()) as { error: { code: string } }).error.code).toBe("confirm_not_allowed");
 
@@ -237,7 +245,7 @@ describe("decision route (AC-29, AC-44..46)", () => {
 
   it("unknown case returns 404; a malformed body returns 400", async () => {
     const id = "00000000-0000-4000-8000-000000000000";
-    expect((await decide(id, { action: "confirm" })).status).toBe(404);
+    expect((await decide(id, { action: "confirm", proposalId: "x" })).status).toBe(404);
     expect((await decide(returnId, { action: "nope" })).status).toBe(400);
   });
 });

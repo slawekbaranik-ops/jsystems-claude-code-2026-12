@@ -181,7 +181,8 @@ describe("constants and decision request", () => {
   });
 
   it("decisionRequestSchema discriminates on action", () => {
-    expect(decisionRequestSchema.safeParse({ action: "confirm" }).success).toBe(true);
+    expect(decisionRequestSchema.safeParse({ action: "confirm", proposalId: "p1" }).success).toBe(true);
+    expect(decisionRequestSchema.safeParse({ action: "confirm" }).success).toBe(false);
     expect(
       decisionRequestSchema.safeParse({ action: "override", decision: "accept", reason: "dłuższy powód" }).success,
     ).toBe(true);

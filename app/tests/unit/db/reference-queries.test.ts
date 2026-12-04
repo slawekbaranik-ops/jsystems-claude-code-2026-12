@@ -67,7 +67,7 @@ describe("ReferenceQueries", () => {
 
     const repo = createCaseRepository(dataDir);
     const id = repo.createCase(makeBundle({ customerId, businessDate: "2031-01-01", reasonCategory: "screen defect" }));
-    repo.finalize(id, { action: "confirm" });
+    repo.finalize(id, { action: "confirm", proposalId: repo.getCaseDTO(id)!.currentProposal.id });
 
     const merged = refs.customerHistory(customerId, 100);
     expect(merged).toHaveLength(labCount + 1);

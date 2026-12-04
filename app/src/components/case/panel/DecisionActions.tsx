@@ -17,12 +17,16 @@ export interface DecisionActionsProps {
   route: Route;
   decision: Decision | null;
   closed: boolean;
+  /** True while the chat is submitted/streaming: the proposal may still change (finding 1). */
+  chatBusy?: boolean;
+  /** Id of the proposal shown in the panel; sent with the confirm so a stale proposal is rejected. */
+  proposalId?: string;
   onConfirm: ConfirmHandler;
   onOverride: OverrideHandler;
 }
 
 /** Confirm / override controls (PRD §4.5, AC-44..46). Hidden for a closed case. */
-export function DecisionActions({ route, decision, closed, onConfirm, onOverride }: DecisionActionsProps) {
+export function DecisionActions({ route, decision, closed, chatBusy = false, proposalId = "", onConfirm, onOverride }: DecisionActionsProps) {
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState(false);
   const [newDecision, setNewDecision] = useState<Decision>(decision ?? "accept");
@@ -31,12 +35,12 @@ export function DecisionActions({ route, decision, closed, onConfirm, onOverride
 
   if (closed) return null;
 
-  const canConfirm = route === "auto" && decision !== null && !pending;
+  const canConfirm = route === "auto" && decision !== null && !pending && !chatBusy;
 
   async function confirm() {
     setPending(true);
     setError(null);
-    const result = await onConfirm();
+    const result = await onConfirm(proposalId);
     setPending(false);
     if (!result.ok) setError(result.message);
   }

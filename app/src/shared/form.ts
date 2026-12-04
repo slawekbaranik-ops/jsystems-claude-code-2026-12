@@ -106,6 +106,6 @@ export const overrideSchema = z.object({
   decision: decisionSchema,
   reason: z.string().trim().min(CASE_LIMITS.overrideReasonMin, { error: FORM_MESSAGES.overrideReason }),
 });
-export const confirmSchema = z.object({ action: z.literal("confirm") });
+export const confirmSchema = z.object({ action: z.literal("confirm"), proposalId: z.string().min(1) });
 export const decisionRequestSchema = z.discriminatedUnion("action", [confirmSchema, overrideSchema]);
 export type DecisionRequest = z.infer<typeof decisionRequestSchema>;

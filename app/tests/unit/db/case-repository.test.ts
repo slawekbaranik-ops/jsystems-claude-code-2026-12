@@ -22,6 +22,8 @@ async function expectRepoError(fn: () => unknown, code: string) {
   expect((err as RepositoryError).code).toBe(code);
 }
 
+const confirmOf = (id: string) => ({ action: "confirm" as const, proposalId: repo.getCaseDTO(id)!.currentProposal.id });
+
 describe("CaseRepository", () => {
   beforeAll(() => {
     seedOrThrow(dataDir);
@@ -125,25 +127,49 @@ describe("CaseRepository", () => {
 
   it("confirm follows an auto proposal and closes the case; a second finalize throws already_decided", async () => {
     const id = repo.createCase(makeBundle());
-    const fd = repo.finalize(id, { action: "confirm" });
+    const fd = repo.finalize(id, confirmOf(id));
     expect(fd.decision).toBe("accept");
     expect(fd.decisionSource).toBe("ai");
     expect(fd.overrideReason).toBeNull();
     const dto = repo.getCaseDTO(id)!;
     expect(dto.status).toBe("closed");
     expect(dto.finalDecision?.decision).toBe("accept");
-    await expectRepoError(() => repo.finalize(id, { action: "confirm" }), "already_decided");
+    await expectRepoError(() => repo.finalize(id, confirmOf(id)), "already_decided");
     await expectRepoError(
       () => repo.finalize(id, { action: "override", decision: "reject", reason: "Powód dłuższy niż dziesięć znaków" }),
       "already_decided",
     );
   });
 
+  it("confirm with a stale proposal id throws proposal_changed and leaves the case open (finding 1)", async () => {
+    const id = repo.createCase(makeBundle());
+    const stale = repo.getCaseDTO(id)!.currentProposal.id;
+    const fresh = repo.addProposal(id, { decision: "reject", route: "auto", reasonCodes: [], hardRule: false }, "chat_update", null);
+    await expectRepoError(() => repo.finalize(id, { action: "confirm", proposalId: stale }), "proposal_changed");
+    expect(repo.getCaseDTO(id)!.status).toBe("open");
+    const fd = repo.finalize(id, { action: "confirm", proposalId: fresh });
+    expect(fd.decision).toBe("reject");
+    expect(fd.proposalId).toBe(fresh);
+  });
+
+  it("appendMessagesIfNoAssistant persists once; a second kickoff turn is skipped (finding 9)", () => {
+    const id = repo.createCase(makeBundle());
+    const msg = (mid: string, role: "user" | "assistant"): AppUIMessage => ({
+      id: mid,
+      role,
+      parts: [{ type: "text", text: mid }],
+      metadata: { kind: role === "user" ? "kickoff" : "normal", createdAt: new Date().toISOString() },
+    });
+    expect(repo.appendMessagesIfNoAssistant(id, [msg("k1", "user"), msg("a1", "assistant")])).toBe(true);
+    expect(repo.appendMessagesIfNoAssistant(id, [msg("k2", "user"), msg("a2", "assistant")])).toBe(false);
+    expect(repo.getCaseDTO(id)!.messages.map((m) => m.id)).toEqual(["k1", "a1"]);
+  });
+
   it("confirm on a human route throws confirm_not_allowed and leaves the case open", async () => {
     const id = repo.createCase(
       makeBundle({ proposal: { decision: "accept", route: "human", reasonCodes: ["CONFLICT_RULES_JEV"], hardRule: false } }),
     );
-    await expectRepoError(() => repo.finalize(id, { action: "confirm" }), "confirm_not_allowed");
+    await expectRepoError(() => repo.finalize(id, confirmOf(id)), "confirm_not_allowed");
     expect(repo.getCaseDTO(id)!.status).toBe("open");
   });
 
@@ -151,7 +177,7 @@ describe("CaseRepository", () => {
     const id = repo.createCase(
       makeBundle({ proposal: { decision: null, route: "auto", reasonCodes: [], hardRule: false } }),
     );
-    await expectRepoError(() => repo.finalize(id, { action: "confirm" }), "confirm_not_allowed");
+    await expectRepoError(() => repo.finalize(id, confirmOf(id)), "confirm_not_allowed");
   });
 
   it("override with a 9-character reason throws reason_required; 10 characters succeeds as human", async () => {
@@ -181,7 +207,7 @@ describe("CaseRepository", () => {
   });
 
   it("unknown case ids throw case_not_found", async () => {
-    await expectRepoError(() => repo.finalize("nope", { action: "confirm" }), "case_not_found");
+    await expectRepoError(() => repo.finalize("nope", { action: "confirm", proposalId: "x" }), "case_not_found");
     await expectRepoError(
       () => repo.addProposal("nope", { decision: null, route: "human", reasonCodes: [], hardRule: false }, "chat_update", null),
       "case_not_found",
@@ -191,7 +217,7 @@ describe("CaseRepository", () => {
   it("listCases returns rows newest first with proposed/final decisions and paginates", () => {
     const a = repo.createCase(makeBundle({ createdAt: "2030-01-01T10:00:00.000Z", modelText: "List A" }));
     const b = repo.createCase(makeBundle({ createdAt: "2030-01-01T11:00:00.000Z", modelText: "List B" }));
-    repo.finalize(a, { action: "confirm" });
+    repo.finalize(a, confirmOf(a));
     const rows = repo.listCases({ limit: 2 });
     expect(rows.map((r) => r.id)).toEqual([b, a]);
     expect(rows[0]!.proposedDecision).toBe("accept");

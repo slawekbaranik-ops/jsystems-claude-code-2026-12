@@ -26,7 +26,8 @@ export type RepositoryErrorCode =
   | "already_decided"
   | "confirm_not_allowed"
   | "reason_required"
-  | "case_not_found";
+  | "case_not_found"
+  | "proposal_changed";
 
 const ERROR_MESSAGES: Record<RepositoryErrorCode, string> = {
   case_closed: "Sprawa jest już zamknięta",
@@ -34,6 +35,7 @@ const ERROR_MESSAGES: Record<RepositoryErrorCode, string> = {
   confirm_not_allowed: "Tej propozycji nie można zatwierdzić – wymaga decyzji człowieka",
   reason_required: "Podaj powód zmiany decyzji (min. 10 znaków)",
   case_not_found: "Nie znaleziono sprawy",
+  proposal_changed: "Propozycja zmieniła się – odśwież sprawę i sprawdź nową propozycję.",
 };
 
 export class RepositoryError extends Error {
@@ -96,6 +98,8 @@ export interface CreateCaseBundle {
 export interface CaseRepository {
   createCase(bundle: CreateCaseBundle): string;
   appendMessages(caseId: string, messages: AppUIMessage[]): void;
+  /** Kickoff turn: persists only when no assistant message exists yet (checked in the writer transaction). Returns whether it persisted. */
+  appendMessagesIfNoAssistant(caseId: string, messages: AppUIMessage[]): boolean;
   addProposal(
     caseId: string,
     routing: RoutingResult,
@@ -219,9 +223,23 @@ export function createCaseRepository(dataDir?: string): CaseRepository {
   }
 
   function appendMessages(caseId: string, messages: AppUIMessage[]): void {
+    appendMessagesWhen(caseId, messages, false);
+  }
+
+  function appendMessagesIfNoAssistant(caseId: string, messages: AppUIMessage[]): boolean {
+    return appendMessagesWhen(caseId, messages, true);
+  }
+
+  function appendMessagesWhen(caseId: string, messages: AppUIMessage[], onlyIfNoAssistant: boolean): boolean {
     const db = writer();
-    inTransaction(db, () => {
+    return inTransaction(db, () => {
       requireCase(db, caseId);
+      if (
+        onlyIfNoAssistant &&
+        db.prepare("SELECT 1 AS x FROM chat_messages WHERE case_id = ? AND role = 'assistant' LIMIT 1").get(caseId)
+      ) {
+        return false;
+      }
       const exists = db.prepare("SELECT 1 AS x FROM chat_messages WHERE case_id = ? AND id = ?");
       const maxSeq = db.prepare("SELECT COALESCE(MAX(seq), 0) AS m FROM chat_messages WHERE case_id = ?");
       const insert = db.prepare(
@@ -232,6 +250,7 @@ export function createCaseRepository(dataDir?: string): CaseRepository {
         const seq = (maxSeq.get(caseId) as { m: number }).m + 1;
         insert.run(m.id, caseId, seq, m.role, m.metadata?.kind ?? "normal", json(m), m.metadata?.createdAt ?? now());
       }
+      return true;
     });
   }
 
@@ -266,6 +285,7 @@ export function createCaseRepository(dataDir?: string): CaseRepository {
       let source: "ai" | "human";
       let reason: string | null = null;
       if (request.action === "confirm") {
+        if (request.proposalId !== proposal.id) throw new RepositoryError("proposal_changed");
         if (proposal.route !== "auto" || proposal.decision === null) throw new RepositoryError("confirm_not_allowed");
         decision = proposal.decision;
         source = "ai";
@@ -408,5 +428,5 @@ export function createCaseRepository(dataDir?: string): CaseRepository {
     }));
   }
 
-  return { createCase, appendMessages, addProposal, finalize, getCaseDTO, listCases };
+  return { createCase, appendMessages, appendMessagesIfNoAssistant, addProposal, finalize, getCaseDTO, listCases };
 }

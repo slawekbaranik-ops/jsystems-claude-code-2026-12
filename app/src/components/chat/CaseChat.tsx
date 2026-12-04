@@ -25,6 +25,8 @@ export interface CaseChatProps {
   initialMessages: AppUIMessage[];
   closed: boolean;
   onProposal: (data: AppDataTypes["proposal"]) => void;
+  /** Reports whether a chat turn is submitted/streaming. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 function TypingIndicator() {
@@ -41,7 +43,7 @@ function TypingIndicator() {
 }
 
 /** Streaming chat of one case (ADR 004 §3.4). The hidden kickoff turn starts the first analysis. */
-export function CaseChat({ caseId, initialMessages, closed, onProposal }: CaseChatProps) {
+export function CaseChat({ caseId, initialMessages, closed, onProposal, onBusyChange }: CaseChatProps) {
   const transport = useMemo(
     () =>
       new DefaultChatTransport<AppUIMessage>({
@@ -75,6 +77,9 @@ export function CaseChat({ caseId, initialMessages, closed, onProposal }: CaseCh
   }, [closed, hasAssistant, sendMessage]);
 
   const busy = status === "submitted" || status === "streaming";
+  useEffect(() => {
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
   const shown = visibleMessages(messages);
   const lastIndex = shown.length - 1;
   const lastIsUser = shown.at(-1)?.role === "user";

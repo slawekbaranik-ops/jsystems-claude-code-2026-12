@@ -95,7 +95,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
         const metadata: MessageMetadata = { kind: "normal", createdAt, check: checkFirstMessage(text, dto) };
         return { ...m, metadata };
       });
-      repo.appendMessages(caseId, toStore);
+      if (isKickoff) repo.appendMessagesIfNoAssistant(caseId, toStore);
+      else repo.appendMessages(caseId, toStore);
     },
   });
   return createUIMessageStreamResponse({ stream });
