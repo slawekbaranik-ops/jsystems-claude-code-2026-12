@@ -67,7 +67,7 @@ export function route(input: RoutingInput): RoutingResult {
   // 4a (PRD §8, B-22): a return photo that does not show the condition clearly, with no visible signs of use.
   if (
     findings.caseType === "return" &&
-    findings.findings.resellable_as_new === "cannot_tell" &&
+    (findings.findings.resellable_as_new === "cannot_tell" || findings.findings.looks_complete === "cannot_tell") &&
     !findings.findings.signs_of_use
   ) {
     return result(null, "ask_info", ["IMAGE_CONDITION_UNCLEAR"]);
@@ -125,20 +125,33 @@ export function route(input: RoutingInput): RoutingResult {
   if (isReturn && status("R4") === "pass" && findings.caseType === "return") {
     const f = findings.findings;
     // 11
-    if (!f.signs_of_use && f.resellable_as_new === "yes") {
+    if (
+      !f.signs_of_use &&
+      f.resellable_as_new === "yes" &&
+      f.looks_complete === "yes" &&
+      f.original_box_visible === true
+    ) {
       candidate = { decision: "accept", code: "RETURN_CONDITIONS_MET" };
     } else if (f.signs_of_use || f.resellable_as_new === "no") {
       // 12
       const decision: Decision = f.signs_of_use && f.resellable_as_new !== "no" ? "partial_refund" : "reject";
       return result(decision, "human", ["RETURN_SIGNS_OF_USE"]);
+    } else if (f.looks_complete === "no" || f.original_box_visible === false) {
+      // 12a (B-24, ZW-3)
+      return result("reject", "human", ["RETURN_INCOMPLETE"]);
     }
   }
 
   // Effective recommendation for steps 14-16: the chat agent's request replaces Jev's accepted label.
   const jevLabel = rec?.passed ? rec.value : undefined;
-  const effective: string | undefined = input.requestedDecision ?? jevLabel;
+  const requested = input.requestedDecision;
+  const effective: string | undefined = requested ?? jevLabel;
 
   if (candidate) {
+    // B-23: a chat-requested decision that differs from the rule candidate is never auto.
+    if (requested !== undefined && requested !== candidate.decision) {
+      return result(requested, "human", ["REQUESTED_DIFFERS_FROM_JEV"]);
+    }
     // 14
     if (effective !== candidate.decision) return result(candidate.decision, "human", ["CONFLICT_RULES_JEV"]);
     return result(candidate.decision, "auto", [candidate.code]);
@@ -148,7 +161,10 @@ export function route(input: RoutingInput): RoutingResult {
   if (next?.value === "ask_customer") return result(null, "ask_info", ["NEED_INFO"]);
   // 15
   if (effective === "partial_refund") return result("partial_refund", "human", ["PARTIAL_REFUND_HUMAN_ONLY"]);
-  // 16
+  // 16 (B-23: a requested decision that differs from Jev's accepted label needs a person)
+  if (requested !== undefined && requested !== jevLabel) {
+    return result(requested, "human", ["REQUESTED_DIFFERS_FROM_JEV"]);
+  }
   const decision = isDecision(effective) ? effective : null;
   return result(decision, next?.value === "decide_automatically" ? "auto" : "human", ["JEV_RECOMMENDATION"]);
 }

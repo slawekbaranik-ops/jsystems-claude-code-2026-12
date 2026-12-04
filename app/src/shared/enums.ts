@@ -139,7 +139,7 @@ export const caseStatusSchema = z.enum(CASE_STATUSES);
 
 /**
  * Reason codes. `LOW_CONFIDENCE` is serialized with its question key as
- * `LOW_CONFIDENCE:<JevQuestionKey>`; the other 15 codes are plain.
+ * `LOW_CONFIDENCE:<JevQuestionKey>`; the other 18 codes are plain.
  */
 export const REASON_CODES = [
   "ORDER_NOT_COMPLETED",
@@ -155,10 +155,12 @@ export const REASON_CODES = [
   "KNOWN_ISSUE_OUTSIDE_BATCH",
   "RETURN_CONDITIONS_MET",
   "RETURN_SIGNS_OF_USE",
+  "RETURN_INCOMPLETE",
   "NEED_INFO",
   "CONFLICT_RULES_JEV",
   "PARTIAL_REFUND_HUMAN_ONLY",
   "JEV_RECOMMENDATION",
+  "REQUESTED_DIFFERS_FROM_JEV",
 ] as const;
 export type BaseReasonCode = (typeof REASON_CODES)[number];
 export type PlainReasonCode = Exclude<BaseReasonCode, "LOW_CONFIDENCE">;
@@ -181,10 +183,12 @@ export const REASON_CODE_LABELS: Record<BaseReasonCode, string> = {
   KNOWN_ISSUE_OUTSIDE_BATCH: "Znana wada dotyczy innej partii niż zakupiony egzemplarz.",
   RETURN_CONDITIONS_MET: "Warunki zwrotu są spełnione.",
   RETURN_SIGNS_OF_USE: "Na zdjęciu widać ślady użytkowania.",
+  RETURN_INCOMPLETE: "Zwrot niekompletny lub bez oryginalnego opakowania – wymaga decyzji człowieka.",
   NEED_INFO: "Potrzebne są dodatkowe informacje od klienta.",
   CONFLICT_RULES_JEV: "Reguły i model decyzyjny wskazują różne rozstrzygnięcia.",
   PARTIAL_REFUND_HUMAN_ONLY: "Częściowy zwrot środków wymaga decyzji człowieka.",
   JEV_RECOMMENDATION: "Rekomendacja modelu decyzyjnego.",
+  REQUESTED_DIFFERS_FROM_JEV: "Zmiana decyzji z czatu różni się od rekomendacji modelu – wymaga decyzji człowieka.",
 };
 
 const lowConfidenceRe = /^LOW_CONFIDENCE:(.+)$/;

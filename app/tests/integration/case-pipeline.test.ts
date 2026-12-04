@@ -278,6 +278,36 @@ describe("pre-model rejections (no model call, no case saved)", () => {
     expect(body.error.message).toBe("Wybierz produkt z zamówienia");
   });
 
+  it("finding 6: an order dated after the business date returns 400 validation_error and makes no model call", async () => {
+    const logDir = makeTempDir("hsdc-t21-calls-");
+    const prevDir = process.env.REAL_CALL_LOG_DIR;
+    const prevStage = process.env.TEST_STAGE;
+    process.env.REAL_CALL_LOG_DIR = logDir;
+    process.env.TEST_STAGE = "t21-order-after-business-date";
+    try {
+      const before = totalCases();
+      const res = await createCase({
+        form: nexonForm({ orderNumber: "4998", purchaseDate: "2026-05-30" }),
+        photo: photo("phone-2.jpeg"),
+        businessDate: "2026-06-01",
+        dataDir: DATA_DIR,
+      });
+      expect(res.ok).toBe(false);
+      if (res.ok) return;
+      expect(res.httpStatus).toBe(400);
+      expect(res.error.code).toBe("validation_error");
+      expect(res.error.fields?.orderNumber).toBe("Data zamówienia jest późniejsza niż data robocza");
+      expect(existsSync(path.join(logDir, "t21-order-after-business-date.jsonl"))).toBe(false);
+      expect(totalCases()).toBe(before);
+    } finally {
+      if (prevDir === undefined) delete process.env.REAL_CALL_LOG_DIR;
+      else process.env.REAL_CALL_LOG_DIR = prevDir;
+      if (prevStage === undefined) delete process.env.TEST_STAGE;
+      else process.env.TEST_STAGE = prevStage;
+      removeDir(logDir);
+    }
+  });
+
   it("unknown order 999999 returns 400 validation_error with fields.orderNumber", async () => {
     const res = await POST(postRequest(nexonForm({ orderNumber: "999999" }), photo("phone-2.jpeg")));
     expect(res.status).toBe(400);

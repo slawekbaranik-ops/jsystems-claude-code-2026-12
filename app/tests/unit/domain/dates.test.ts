@@ -29,6 +29,15 @@ describe("addMonthsClamped", () => {
   });
 });
 
+describe("years 0001-0099 (finding 7)", () => {
+  it("does not map them to 19xx", () => {
+    expect(daysBetween("0001-01-01", "0001-01-02")).toBe(1);
+    expect(daysBetween("0001-01-01", "2026-01-01")).toBe(739_616);
+    expect(addMonthsClamped("0001-01-31", 1)).toBe("0001-02-28");
+    expect(compareIso("0001-01-01", "1970-01-01")).toBeLessThan(0);
+  });
+});
+
 describe("isWithinBatch", () => {
   it("is inclusive on both ends", () => {
     expect(isWithinBatch("2025-10-01", "2025-10-01", null)).toBe(true);

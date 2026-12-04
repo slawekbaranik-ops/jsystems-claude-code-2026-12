@@ -83,15 +83,21 @@ describe("enums", () => {
     expect(CASE_STATUSES).toEqual(["processing", "open", "closed", "failed"]);
   });
 
-  it("has 17 reason code entries (B-22 added IMAGE_CONDITION_UNCLEAR), each with a Polish line", () => {
-    expect(REASON_CODES).toHaveLength(17);
+  it("has 19 reason code entries (B-22 IMAGE_CONDITION_UNCLEAR; B-23/B-24 REQUESTED_DIFFERS_FROM_JEV, RETURN_INCOMPLETE), each with a Polish line", () => {
+    expect(REASON_CODES).toHaveLength(19);
+    expect(REASON_CODE_LABELS.REQUESTED_DIFFERS_FROM_JEV).toBe(
+      "Zmiana decyzji z czatu różni się od rekomendacji modelu – wymaga decyzji człowieka.",
+    );
+    expect(REASON_CODE_LABELS.RETURN_INCOMPLETE).toBe(
+      "Zwrot niekompletny lub bez oryginalnego opakowania – wymaga decyzji człowieka.",
+    );
     for (const c of REASON_CODES) expect(REASON_CODE_LABELS[c].length).toBeGreaterThan(5);
   });
 
   describe("reasonCodeSchema", () => {
-    it("accepts the 16 plain codes", () => {
+    it("accepts the 18 plain codes", () => {
       const plain = REASON_CODES.filter((c) => c !== "LOW_CONFIDENCE");
-      expect(plain).toHaveLength(16);
+      expect(plain).toHaveLength(18);
       for (const c of plain) expect(reasonCodeSchema.safeParse(c).success).toBe(true);
     });
     it("accepts LOW_CONFIDENCE:<question key>", () => {

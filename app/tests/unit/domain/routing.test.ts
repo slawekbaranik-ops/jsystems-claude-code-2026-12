@@ -54,15 +54,21 @@ const complaintFindings = (shows = true): ImageFindings => ({
   },
 });
 const returnFindings = (
-  o: { shows?: boolean; used?: boolean; resellable?: "yes" | "no" | "cannot_tell" } = {},
+  o: {
+    shows?: boolean;
+    used?: boolean;
+    resellable?: "yes" | "no" | "cannot_tell";
+    complete?: "yes" | "no" | "cannot_tell";
+    box?: boolean;
+  } = {},
 ): ImageFindings => ({
   caseType: "return",
   findings: {
     shows_device: o.shows ?? true,
     signs_of_use: o.used ?? false,
     signs_of_use_details: "",
-    looks_complete: "yes",
-    original_box_visible: true,
+    looks_complete: o.complete ?? "yes",
+    original_box_visible: o.box ?? true,
     resellable_as_new: o.resellable ?? "yes",
     description_pl: "",
   },
@@ -318,6 +324,49 @@ describe("route: return steps 11-12", () => {
   });
 });
 
+describe("route: B-24 return completeness (steps 4a, 11, 12a)", () => {
+  const ret = (f: Parameters<typeof returnFindings>[0], over: Over = {}) =>
+    route(input("return", { r: { r4: "pass" }, findings: returnFindings(f), ...over }));
+  it("4a also fires on looks_complete = cannot_tell without signs of use", () => {
+    expect(ret({ complete: "cannot_tell" })).toEqual({
+      decision: null,
+      route: "ask_info",
+      reasonCodes: ["IMAGE_CONDITION_UNCLEAR"],
+      hardRule: false,
+    });
+  });
+  it("4a does not fire on looks_complete = cannot_tell when signs of use are visible", () => {
+    expect(ret({ complete: "cannot_tell", used: true }).reasonCodes).toEqual(["RETURN_SIGNS_OF_USE"]);
+  });
+  it("11 needs looks_complete = yes and the original box", () => {
+    expect(ret({}).reasonCodes).toEqual(["RETURN_CONDITIONS_MET"]);
+    expect(ret({ complete: "no" }).reasonCodes).not.toContain("RETURN_CONDITIONS_MET");
+    expect(ret({ box: false }).reasonCodes).not.toContain("RETURN_CONDITIONS_MET");
+  });
+  it("12a RETURN_INCOMPLETE: looks_complete = no -> suggested reject, human", () => {
+    expect(ret({ complete: "no" })).toEqual({
+      decision: "reject",
+      route: "human",
+      reasonCodes: ["RETURN_INCOMPLETE"],
+      hardRule: false,
+    });
+  });
+  it("12a RETURN_INCOMPLETE: no original box -> suggested reject, human", () => {
+    expect(ret({ box: false })).toEqual({
+      decision: "reject",
+      route: "human",
+      reasonCodes: ["RETURN_INCOMPLETE"],
+      hardRule: false,
+    });
+  });
+  it("12 comes before 12a (signs of use win)", () => {
+    expect(ret({ used: true, box: false }).reasonCodes).toEqual(["RETURN_SIGNS_OF_USE"]);
+  });
+  it("12a ignores requestedDecision", () => {
+    expect(ret({ box: false }, { requestedDecision: "accept" }).reasonCodes).toEqual(["RETURN_INCOMPLETE"]);
+  });
+});
+
 describe("route: steps 13-16", () => {
   it("13 NEED_INFO: next_step ask_customer", () => {
     const r = route(input("complaint", { jev: jev({ next: ["ask_customer", 0.9] }) }));
@@ -353,9 +402,18 @@ describe("route: steps 13-16", () => {
     const r = route(input("complaint", { jev: jev({ next: ["send_to_human", 0.9] }) }));
     expect(r).toEqual({ decision: "accept", route: "human", reasonCodes: ["JEV_RECOMMENDATION"], hardRule: false });
   });
-  it("16 requested accept replaces Jev reject, auto when decide_automatically (AC-42)", () => {
+  it("16 B-23: requested accept differing from Jev reject -> accept, human, REQUESTED_DIFFERS_FROM_JEV (AC-42)", () => {
     const r = route(input("complaint", { jev: jev({ rec: ["reject", 0.9] }), requestedDecision: "accept" }));
-    expect(r).toEqual({ decision: "accept", route: "auto", reasonCodes: ["JEV_RECOMMENDATION"], hardRule: false });
+    expect(r).toEqual({
+      decision: "accept",
+      route: "human",
+      reasonCodes: ["REQUESTED_DIFFERS_FROM_JEV"],
+      hardRule: false,
+    });
+  });
+  it("16 B-23: requested decision equal to Jev keeps JEV_RECOMMENDATION auto", () => {
+    const r = route(input("complaint", { jev: jev({ rec: ["reject", 0.9] }), requestedDecision: "reject" }));
+    expect(r).toEqual({ decision: "reject", route: "auto", reasonCodes: ["JEV_RECOMMENDATION"], hardRule: false });
   });
   it("14 requestedDecision replaces Jev in the conflict check", () => {
     const agree = route(
@@ -365,8 +423,13 @@ describe("route: steps 13-16", () => {
     const conflict = route(
       input("complaint", { r: { r6: qualifying }, jev: jev({ kim: "yes" }), requestedDecision: "reject" }),
     );
-    expect(conflict.reasonCodes).toEqual(["CONFLICT_RULES_JEV"]);
-    expect(conflict.decision).toBe("accept");
+    // B-23: a requested decision differing from the rule candidate is human-only
+    expect(conflict).toEqual({
+      decision: "reject",
+      route: "human",
+      reasonCodes: ["REQUESTED_DIFFERS_FROM_JEV"],
+      hardRule: false,
+    });
   });
   it("requestedDecision cannot change steps 7 and 12", () => {
     const d: Decision = "accept";

@@ -71,6 +71,7 @@ const fail = (httpStatus: number, code: string, message: string, fields?: Record
 });
 
 const MSG_VALIDATION = "Popraw zaznaczone pola formularza";
+const MSG_ORDER_AFTER_BUSINESS_DATE = "Data zamówienia jest późniejsza niż data robocza";
 const MSG_IMAGE_FAILED = "Nie udało się przeanalizować zdjęcia. Spróbuj ponownie.";
 const MSG_SAVE_FAILED = "Nie udało się zapisać sprawy.";
 const MSG_NO_ORDER_WARNING = "Brak numeru zamówienia – dane nie zostały zweryfikowane w systemie zamówień";
@@ -126,6 +127,9 @@ export async function prepareCase(args: PrepareCaseArgs): Promise<{ ok: true; pr
     const orderId = Number(form.orderNumber);
     order = Number.isSafeInteger(orderId) ? refs.orderWithItems(orderId) : null;
     if (!order) return fail(400, "validation_error", MSG_VALIDATION, { orderNumber: ORDER_NOT_FOUND_MESSAGE });
+    if (order.orderDate > args.businessDate) {
+      return fail(400, "validation_error", MSG_VALIDATION, { orderNumber: MSG_ORDER_AFTER_BUSINESS_DATE });
+    }
     const item =
       order.items.length === 1
         ? order.items[0]

@@ -9,7 +9,14 @@ function parse(iso: string): { y: number; m: number; d: number } {
 
 function utcMs(iso: string): number {
   const { y, m, d } = parse(iso);
-  return Date.UTC(y, m - 1, d);
+  return utcFromParts(y, m - 1, d);
+}
+
+/** Date.UTC maps years 0-99 to 1900-1999; setUTCFullYear does not. */
+function utcFromParts(year: number, monthIndex: number, day: number): number {
+  const dt = new Date(0);
+  dt.setUTCFullYear(year, monthIndex, day);
+  return dt.getTime();
 }
 
 function pad(n: number, len: number): string {
@@ -27,7 +34,7 @@ export function addMonthsClamped(iso: IsoDate, n: number): IsoDate {
   const total = y * 12 + (m - 1) + n;
   const year = Math.floor(total / 12);
   const month = (total % 12) + 1;
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const lastDay = new Date(utcFromParts(year, month, 0)).getUTCDate();
   return `${pad(year, 4)}-${pad(month, 2)}-${pad(Math.min(d, lastDay), 2)}`;
 }
 
