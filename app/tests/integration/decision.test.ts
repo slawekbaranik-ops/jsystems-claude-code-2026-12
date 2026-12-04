@@ -131,7 +131,11 @@ describe("first message for a hard-rule case (real LLM)", () => {
     expect(text).toMatch(/RK-\d/);
     // The code-computed warranty end date is quoted byte for byte (TAC-001-04).
     expect(text).toContain(String(r5?.values.warrantyEnd));
-    console.log(`[T15] R5 summaryPl in text verbatim: ${text.includes(r5?.summaryPl ?? "\u0000")}`);
+    // TAC-001-04: the day-count phrase of the R5 summary ("po terminie o 1 dzień") appears word for word in the
+    // rendered text. Markdown emphasis is stripped first: "o **1 dzień**" renders as "o 1 dzień".
+    const dayCount = r5?.summaryPl.split(" – ").at(-1) ?? "";
+    expect(dayCount).toMatch(/po terminie o \d+ (dzień|dni)/);
+    expect(text.replace(/\*\*|__|\*/g, "")).toContain(dayCount);
 
     const after = await dtoOf(expiredId);
     expect(after.currentProposal.id).toBe(before.currentProposal.id);

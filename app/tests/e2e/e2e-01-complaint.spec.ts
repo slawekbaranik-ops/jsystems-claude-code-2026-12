@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
 import {
+  expectPolishOnly,
   FIRST_MESSAGE_TIMEOUT,
   IMAGES,
   DISCLAIMER_PL,
@@ -18,6 +19,8 @@ import {
 } from "./helpers";
 
 test("E2E-01: complaint, order 5025 - form, streamed message, panel, close, list", async ({ page }) => {
+  await page.goto("/");
+  await expectPolishOnly(page, "form");
   await fillCaseForm(page, {
     caseType: "Reklamacja",
     orderNumber: "5025",
@@ -30,6 +33,7 @@ test("E2E-01: complaint, order 5025 - form, streamed message, panel, close, list
   await expectStepsSeen(page);
 
   await waitForFirstMessage(page);
+  await expectPolishOnly(page, "case page");
   const log = chatLog(page);
   for (const word of ["Decyzja", "Uzasadnienie", "Następne kroki", DISCLAIMER_PL]) {
     await expect(log).toContainText(word, { timeout: FIRST_MESSAGE_TIMEOUT });
@@ -52,6 +56,7 @@ test("E2E-01: complaint, order 5025 - form, streamed message, panel, close, list
   await shot(page, "E2E-01");
 
   await page.goto("/cases");
+  await expectPolishOnly(page, "case list");
   const first = page.locator("tbody tr").first();
   await expect(first.getByRole("link")).toHaveAttribute("href", `/cases/${caseId}`);
   await expect(first).toContainText("Reklamacja");

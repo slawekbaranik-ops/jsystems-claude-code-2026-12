@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { IMAGES, countCaseRows, shot } from "./helpers";
+import { IMAGES, countCaseRows, expectPolishOnly, shot } from "./helpers";
 
 test("E2E-04: 10.5 MB photo is rejected under the photo field and creates no case", async ({ page }) => {
   const one = readFileSync(path.join(IMAGES, "laptop-1.png"));
@@ -22,6 +22,7 @@ test("E2E-04: 10.5 MB photo is rejected under the photo field and creates no cas
     await page.locator("#field-photo").setInputFiles(big);
     await page.getByRole("button", { name: "Przeanalizuj sprawę" }).click();
     await expect(page.locator('[data-field="photo"]').getByText("Plik przekracza limit 10 MB")).toBeVisible();
+    await expectPolishOnly(page, "form with a validation error");
     await expect(page).toHaveURL(/\/$/);
     await shot(page, "E2E-04");
     expect(await countCaseRows(page)).toBe(before);

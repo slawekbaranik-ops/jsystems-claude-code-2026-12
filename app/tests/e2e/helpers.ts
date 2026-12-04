@@ -101,3 +101,10 @@ export async function countCaseRows(page: Page): Promise<number> {
   await expect(page.getByRole("heading", { name: "Sprawy", exact: true })).toBeVisible();
   return page.locator("tbody tr").count();
 }
+
+/** TAC-004-04: the rendered page text contains no English UI words from the deny-list. */
+const ENGLISH_DENY_LIST = /\b(Submit|Loading|Error|Send|Cancel|Save|Close|Retry|Scroll to)\b/;
+export async function expectPolishOnly(page: Page, screen: string) {
+  const text = await page.locator("body").innerText();
+  expect(text.match(ENGLISH_DENY_LIST)?.[0] ?? null, `English UI word on ${screen}`).toBeNull();
+}
