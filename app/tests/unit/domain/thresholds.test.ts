@@ -110,12 +110,12 @@ describe("evaluateThresholds used", () => {
 });
 
 describe("loadThresholds", () => {
-  it("parses the committed config file", () => {
+  it("parses the committed config file (tuned at RG-2, ADR 005)", () => {
     const json: unknown = JSON.parse(readFileSync("config/decision-thresholds.json", "utf8"));
     const parsed = loadThresholds(json);
-    expect(parsed.noul.known_issue_match).toEqual({ yesMin: 0.7, noMax: 0.3 });
-    expect(parsed.choice.next_step.minTop).toBe(0.67);
-    expect(parsed.tunedOn).toBeNull();
+    expect(parsed.noul.known_issue_match).toEqual({ yesMin: 0.75, noMax: 0.35 });
+    expect(parsed.choice.next_step.minTop).toBe(0.5);
+    expect(parsed.tunedOn).toMatchObject({ date: "2026-12-04", caseCount: 38 });
   });
   it("rejects an invalid config", () => {
     expect(() => loadThresholds({ version: 1 })).toThrow();

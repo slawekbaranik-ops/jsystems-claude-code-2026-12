@@ -1,12 +1,26 @@
 {
   "version": 1,
-  "tunedOn": null,
+  "tunedOn": {
+    "runId": "2026-12-04T13-38-02-706Z",
+    "date": "2026-12-04",
+    "caseCount": 38
+  },
   "noul": {
-    "known_issue_match": { "yesMin": 0.7, "noMax": 0.3 },
-    "user_caused_damage": { "yesMin": 0.7, "noMax": 0.3 }
+    "known_issue_match": {
+      "yesMin": 0.75,
+      "noMax": 0.35
+    },
+    "user_caused_damage": {
+      "yesMin": 0.75,
+      "noMax": 0.35
+    }
   },
   "choice": {
-    "recommended_decision": { "minTop": 0.67 },
-    "next_step": { "minTop": 0.67 }
+    "recommended_decision": {
+      "minTop": 0.5
+    },
+    "next_step": {
+      "minTop": 0.5
+    }
   }
 }
