@@ -1,6 +1,6 @@
 # Implementation Plan — Hardware Service Decision Copilot (Phases 1–3)
 
-> **Status: DRAFT — awaiting human review.** This plan does not authorize execution, starting agents, pushing, publishing, opening a PR or merging. Each of those needs an explicit go-ahead at the review gates in §9.
+> **Status: APPROVED.** Execution follows the matrix in §4. Pushing, opening a PR and merging still need an explicit go-ahead at the review gates in §9.
 
 | | |
 |---|---|
