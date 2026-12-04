@@ -78,7 +78,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
     throw new ConfigError(`${PREFIX}: ${[...new Set(messages)].join("; ")}`);
   }
   const e = parsed.data;
-  const resolve = (p: string) => path.resolve(process.cwd(), p);
+  const resolve = (p: string) => path.resolve(/*turbopackIgnore: true*/ process.cwd(), p);
   return Object.freeze({
     openrouterApiKey: e.OPENROUTER_API_KEY,
     llmModel: e.LLM_MODEL,
