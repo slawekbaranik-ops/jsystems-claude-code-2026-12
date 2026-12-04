@@ -205,6 +205,7 @@ The steps are evaluated in order. The first step that matches wins. They impleme
 | 2 | Return and R4 `fail` | suggested reject | human | `RETURN_WINDOW_CLOSED` |
 | 3 | Complaint and R5 `fail` | reject | auto (hard rule) | `WARRANTY_EXPIRED` |
 | 4 | Image `shows_device = false` | null | ask_info | `IMAGE_NOT_DEVICE` |
+| 4a | Return, image `resellable_as_new = cannot_tell` and `signs_of_use = false` (the photo does not show the condition clearly, PRD §8 item 1) | null | ask_info | `IMAGE_CONDITION_UNCLEAR` |
 | 5 | Jev unavailable | null | human | `JEV_UNAVAILABLE` |
 | 6 | Any used judgment uncertain or refused | Jev top label as suggestion | human | `LOW_CONFIDENCE:<question>` |
 | 7 | Complaint, `user_caused_damage` = yes, and no qualifying known issue matched | reject | auto (hard rule: mechanical damage by the user is not covered) | `USER_DAMAGE_NOT_COVERED` |

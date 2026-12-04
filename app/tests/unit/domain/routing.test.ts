@@ -172,6 +172,21 @@ describe("route: steps 1-5", () => {
     const ret = route(input("return", { r: { r4: "pass" }, findings: returnFindings({ shows: false }) }));
     expect(ret.reasonCodes).toEqual(["IMAGE_NOT_DEVICE"]);
   });
+  it("4a IMAGE_CONDITION_UNCLEAR: return photo with resellable_as_new = cannot_tell → null, ask_info (PRD §8)", () => {
+    const r = route(input("return", { r: { r4: "pass" }, findings: returnFindings({ resellable: "cannot_tell" }) }));
+    expect(r).toEqual({ decision: null, route: "ask_info", reasonCodes: ["IMAGE_CONDITION_UNCLEAR"], hardRule: false });
+    // still before Jev unavailable, still after the return-window rule
+    const noJev = route(
+      input("return", { r: { r4: "pass" }, findings: returnFindings({ resellable: "cannot_tell" }), jev: { status: "unavailable" } }),
+    );
+    expect(noJev.reasonCodes).toEqual(["IMAGE_CONDITION_UNCLEAR"]);
+    const closed = route(input("return", { r: { r4: "fail" }, findings: returnFindings({ resellable: "cannot_tell" }) }));
+    expect(closed.reasonCodes).toEqual(["RETURN_WINDOW_CLOSED"]);
+  });
+  it("4a does not apply when signs of use are visible (step 12 decides)", () => {
+    const r = route(input("return", { r: { r4: "pass" }, findings: returnFindings({ used: true, resellable: "cannot_tell" }) }));
+    expect(r.reasonCodes).not.toContain("IMAGE_CONDITION_UNCLEAR");
+  });
   it("5 JEV_UNAVAILABLE: null, human", () => {
     const r = route(input("complaint", { jev: { status: "unavailable" } }));
     expect(r).toEqual({ decision: null, route: "human", reasonCodes: ["JEV_UNAVAILABLE"], hardRule: false });

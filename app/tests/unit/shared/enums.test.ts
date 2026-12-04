@@ -83,15 +83,15 @@ describe("enums", () => {
     expect(CASE_STATUSES).toEqual(["processing", "open", "closed", "failed"]);
   });
 
-  it("has 16 reason code entries, each with a Polish line", () => {
-    expect(REASON_CODES).toHaveLength(16);
+  it("has 17 reason code entries (B-22 added IMAGE_CONDITION_UNCLEAR), each with a Polish line", () => {
+    expect(REASON_CODES).toHaveLength(17);
     for (const c of REASON_CODES) expect(REASON_CODE_LABELS[c].length).toBeGreaterThan(5);
   });
 
   describe("reasonCodeSchema", () => {
-    it("accepts the 15 plain codes", () => {
+    it("accepts the 16 plain codes", () => {
       const plain = REASON_CODES.filter((c) => c !== "LOW_CONFIDENCE");
-      expect(plain).toHaveLength(15);
+      expect(plain).toHaveLength(16);
       for (const c of plain) expect(reasonCodeSchema.safeParse(c).success).toBe(true);
     });
     it("accepts LOW_CONFIDENCE:<question key>", () => {

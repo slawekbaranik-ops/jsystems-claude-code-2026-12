@@ -64,6 +64,14 @@ export function route(input: RoutingInput): RoutingResult {
   if (isComplaint && status("R5") === "fail") return result("reject", "auto", ["WARRANTY_EXPIRED"], true);
   // 4
   if (findings.findings.shows_device === false) return result(null, "ask_info", ["IMAGE_NOT_DEVICE"]);
+  // 4a (PRD §8, B-22): a return photo that does not show the condition clearly, with no visible signs of use.
+  if (
+    findings.caseType === "return" &&
+    findings.findings.resellable_as_new === "cannot_tell" &&
+    !findings.findings.signs_of_use
+  ) {
+    return result(null, "ask_info", ["IMAGE_CONDITION_UNCLEAR"]);
+  }
   // 5
   if (input.jev.status === "unavailable") return result(null, "human", ["JEV_UNAVAILABLE"]);
 
