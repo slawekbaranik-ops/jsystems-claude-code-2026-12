@@ -205,14 +205,16 @@ The steps are evaluated in order. The first step that matches wins. They impleme
 | 2 | Return and R4 `fail` | suggested reject | human | `RETURN_WINDOW_CLOSED` |
 | 3 | Complaint and R5 `fail` | reject | auto (hard rule) | `WARRANTY_EXPIRED` |
 | 4 | Image `shows_device = false` | null | ask_info | `IMAGE_NOT_DEVICE` |
+| 4a | Return, `signs_of_use = false`, and `resellable_as_new = cannot_tell` or `looks_complete = cannot_tell` (the photo does not show the condition clearly, PRD §8 item 1) | null | ask_info | `IMAGE_CONDITION_UNCLEAR` |
 | 5 | Jev unavailable | null | human | `JEV_UNAVAILABLE` |
 | 6 | Any used judgment uncertain or refused | Jev top label as suggestion | human | `LOW_CONFIDENCE:<question>` |
 | 7 | Complaint, `user_caused_damage` = yes, and no qualifying known issue matched | reject | auto (hard rule: mechanical damage by the user is not covered) | `USER_DAMAGE_NOT_COVERED` |
 | 8 | Complaint, R6 `not_qualifying`, `known_issue_match` = yes | reject | auto | `KNOWN_ISSUE_NOT_COVERED` |
 | 9 | Complaint, R6 `qualifying` and `inBatchPeriod` ≠ false, `known_issue_match` = yes, `user_caused_damage` = no | accept | auto | `KNOWN_ISSUE_QUALIFIES` |
 | 10 | Complaint, R6 `qualifying`, `inBatchPeriod` = false, `known_issue_match` = yes | null | human | `KNOWN_ISSUE_OUTSIDE_BATCH` |
-| 11 | Return, R4 `pass`, image `signs_of_use = false` and `resellable_as_new = yes` | accept | auto | `RETURN_CONDITIONS_MET` |
+| 11 | Return, R4 `pass`, image `signs_of_use = false`, `resellable_as_new = yes`, `looks_complete = yes` and `original_box_visible = true` (ZW-3: unused, complete, in the original box) | accept | auto | `RETURN_CONDITIONS_MET` |
 | 12 | Return, R4 `pass`, image `signs_of_use = true` or `resellable_as_new = no` | suggested reject or partial refund | human | `RETURN_SIGNS_OF_USE` |
+| 12a | Return, R4 `pass`, image `looks_complete = no` or `original_box_visible = false` (ZW-3) | suggested reject | human | `RETURN_INCOMPLETE` |
 | 13 | `next_step` = ask_customer | null | ask_info | `NEED_INFO` |
 | 14 | Rule-derived decision (steps 9 or 11) exists and Jev `recommended_decision` disagrees | the rule decision as a suggestion | human | `CONFLICT_RULES_JEV` |
 | 15 | Jev `recommended_decision` = partial_refund | partial_refund (suggestion) | human | `PARTIAL_REFUND_HUMAN_ONLY` |
@@ -222,6 +224,7 @@ Notes:
 - Step 14 is checked before a rule-derived decision from steps 9 or 11 is returned. In practice, steps 9 and 11 compute their candidate, then the conflict check runs, and only then is the result returned.
 - Hard-rule steps (3, 7, 8) ignore Jev's `recommended_decision` (PRD AC-27).
 - A `requestedDecision` from the chat agent replaces Jev's recommended decision in steps 14–16 only. It can never change the result of steps 1–10 (PRD AC-42).
+- When a `requestedDecision` differs from Jev's accepted `recommended_decision` label (or from the step 9/11 rule decision), the result is that decision with route **human** and `REQUESTED_DIFFERS_FROM_JEV`: a change asked for in chat is never one-click auto; the person confirms it through override with a reason (PRD AC-26, AC-45, §11.4 item 8; review T21, B-23).
 - "Damaged in transport" and "wrong item delivered" follow the same table. Transport damage is not user damage (the Jev criteria say so).
 - Return "after 14 days" is routed to a human (user decision recorded in the PRD), even though the policy suggests rejection.
 

@@ -308,3 +308,20 @@ All model calls are real (005). Assertions check structure, enums and consistenc
 - TAC-001-03: The `OPENROUTER_API_KEY` value never appears in any client bundle (`rg` over `.next/static` after build finds no `sk-or-`).
 - TAC-001-04: The first message for a hard-rule case contains the day count string produced by the rules module byte for byte.
 - TAC-001-05: Chat history reload reproduces the persisted `UIMessage[]` without duplicate assistant messages after 3 turns.
+
+---
+
+## 9. API verification (R1, 2026-12-04)
+
+Checked against the installed packages (`ai` 7.1.0, `@ai-sdk/react` 4.0.195, `@openrouter/ai-sdk-provider` 3.1.0) per ADR 006 B-13. These names are binding for implementation:
+
+| Item | Verified usage |
+|---|---|
+| Client stream reader (§5.1) | `readUIMessageStream({ stream })` takes `ReadableStream<UIMessageChunk>`. Convert `response.body` with `parseJsonEventStream({ stream: response.body, schema: uiMessageChunkSchema })` and forward the successful values. **Transient** data parts are not added to `message.parts`, so the form reads `data-status` by iterating the parsed chunk stream directly; `data-case` is sent non-transient. |
+| Server streams | `createUIMessageStream({ execute: ({ writer }) => … })` with `writer.write({ type: 'data-status', data, transient: true })`; `createUIMessageStreamResponse({ stream })`. |
+| Chat persistence (§5.2) | `toUIMessageStream({ stream: result.stream, originalMessages, generateMessageId, sendReasoning: false, onEnd: ({ messages }) => persist(messages) })`. `onEnd` receives the full updated message list. |
+| Validation | `validateUIMessages({ messages, metadataSchema, dataSchemas, tools })` and `convertToModelMessages(messages, { tools })` are both **async**. |
+| Provider (§3.2) | `createOpenRouter({ apiKey, appUrl, appName, headers })`: `appUrl` sets `HTTP-Referer`, `appName` sets `X-OpenRouter-Title`. Per call: `providerOptions.openrouter = { usage: { include: true }, provider: { require_parameters: true }, reasoning: { effort, exclude: true } }`. Cost: `providerMetadata.openrouter.usage.cost`; model ID: `response.modelId`. |
+| Structured output (§3.3) | `generateText({ output: Output.object({ schema }) })` → `result.output`; image as `{ type: 'file', mediaType: 'image/jpeg', data: Buffer }`. |
+| Tools (§3.5) | `tool({ description, inputSchema, contextSchema, execute: (input, { context }) => … })`, `streamText({ tools, toolsContext: { <tool>: ctx }, stopWhen: isStepCount(5) })`. UI parts are `tool-<name>` with states `input-streaming`, `input-available`, `output-available`, `output-error` (plus approval states, unused). |
+| useChat | `useChat({ id, messages, transport: new DefaultChatTransport({ api, prepareSendMessagesRequest }), onData })`; `sendMessage({ text, metadata })`; `status`: submitted/streaming/ready/error; retry with `regenerate()`. |

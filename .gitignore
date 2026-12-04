@@ -30,8 +30,11 @@ playwright/.cache/
 .codex/tmp/
 .codex/*.sqlite*
 
-# Private agent briefs and Java build artifacts
+# Private agent briefs (committed only under docs/.agent-briefs/, ADR 006 B-14) and Java build artifacts
 .agent-briefs/
+!docs/.agent-briefs/
+# Worker logs (ADR 006 B-14)
+.agent-logs/
 **/target/
 *.class
 /.idea
@@ -39,3 +42,7 @@ playwright/.cache/
 .playwright-cli/
 # Installed agent skills (restored from skills-lock.json)
 .agents/skills/
+data/uploads/
+app/eval/reports/
+app/data/
+.playwright-mcp/

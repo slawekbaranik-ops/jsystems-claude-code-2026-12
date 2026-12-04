@@ -1,0 +1,163 @@
+{
+  "meta": {
+    "capturedAt": "2026-12-04T11:02:16.813Z",
+    "target": "POST https://openrouter.ai/api/v1/chat/completions",
+    "modelRequested": "openai/gpt-6-luna",
+    "modelSnapshot": "openai/gpt-6-luna",
+    "latencyMs": 3213,
+    "note": "Fresh real request; full response saved verbatim. Parser fixture only (ADR 005 §1)."
+  },
+  "request": {
+    "model": "openai/gpt-6-luna",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Jesteś asystentem oceniającym zdjęcia urządzeń w reklamacjach. Opisuj tylko to, co widać na zdjęciu. Odpowiadaj po polsku w polu description_pl."
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Reklamacja, kategoria przyczyny: screen defect. Oceń zdjęcie: czy pokazuje urządzenie, czy widać uszkodzenie, jaki typ uszkodzenia i prawdopodobna przyczyna."
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "data:image/jpeg;base64,<omitted 16425 bytes: assets/example-images/phone-2.jpeg compressed>"
+            }
+          }
+        ]
+      }
+    ],
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "complaint_findings",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shows_device",
+            "device_kind_guess",
+            "damage_visible",
+            "damage_type",
+            "likely_cause",
+            "cause_confidence",
+            "description_pl"
+          ],
+          "properties": {
+            "shows_device": {
+              "type": "boolean"
+            },
+            "device_kind_guess": {
+              "type": "string"
+            },
+            "damage_visible": {
+              "type": "boolean"
+            },
+            "damage_type": {
+              "type": "string",
+              "enum": [
+                "none",
+                "crack",
+                "dent",
+                "scratch",
+                "liquid",
+                "burn",
+                "broken_part",
+                "screen_defect",
+                "other"
+              ]
+            },
+            "likely_cause": {
+              "type": "string",
+              "enum": [
+                "user",
+                "transport",
+                "manufacturing",
+                "unknown"
+              ]
+            },
+            "cause_confidence": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "description_pl": {
+              "type": "string",
+              "maxLength": 600
+            }
+          }
+        }
+      }
+    },
+    "provider": {
+      "require_parameters": true
+    },
+    "reasoning": {
+      "effort": "low",
+      "exclude": true
+    },
+    "usage": {
+      "include": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "date": "Fri, 04 Dec 2026 11:02:16 GMT",
+      "x-generation-id": "gen-1796382133-rtdtxLWf7LmZpz21MWeq"
+    },
+    "body": {
+      "id": "gen-1796382133-rtdtxLWf7LmZpz21MWeq",
+      "object": "chat.completion",
+      "created": 1796382133,
+      "model": "openai/gpt-6-luna",
+      "provider": "Azure",
+      "system_fingerprint": null,
+      "service_tier": "default",
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "completed",
+          "message": {
+            "role": "assistant",
+            "content": "{\"shows_device\":true,\"device_kind_guess\":\"Smartfon Apple iPhone z potrójnym aparatem\",\"damage_visible\":false,\"damage_type\":\"none\",\"likely_cause\":\"unknown\",\"cause_confidence\":\"low\",\"description_pl\":\"Na zdjęciu widać tył smartfona Apple iPhone trzymanego w dłoni. Nie widać wyraźnych uszkodzeń urządzenia; ekran nie jest pokazany, więc nie można ocenić zgłaszanego defektu ekranu.\"}",
+            "refusal": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 492,
+        "completion_tokens": 119,
+        "total_tokens": 611,
+        "cost": 0,
+        "is_byok": true,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001087,
+          "upstream_inference_prompt_cost": 0.0000492,
+          "upstream_inference_completions_cost": 0.0000595
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  }
+}
