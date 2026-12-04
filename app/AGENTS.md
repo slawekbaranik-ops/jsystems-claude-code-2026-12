@@ -21,8 +21,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ### Verified commands (run from `app/`)
 - `npm run dev` / `npm run build` / `npm run start` — Next.js 16 (port 3000)
 - `npm run typecheck` (`tsc --noEmit`), `npm run lint` (`eslint`)
-- `npm run db:seed` (`node scripts/seed.mjs`), `npm run db:migrate` (`node scripts/migrate.mjs`) — scripts arrive in T03
-- `npm test` (`node scripts/test-runner.mjs`) — the single test command; the runner arrives in T08
+- `npm run db:seed` (`node scripts/seed.mjs`), `npm run db:migrate` (`node scripts/migrate.mjs`) — scripts arrive in T08
+- `npm test` (`node scripts/test-runner.mjs`) — the single test command; the runner arrives in T03
 
 ### AI SDK v7 naming (ADR 001 §6)
 Agents and tutorials still produce v5/v6 code. Use v7 names:
