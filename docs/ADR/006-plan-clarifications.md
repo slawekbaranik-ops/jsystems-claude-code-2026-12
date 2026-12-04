@@ -33,6 +33,7 @@ The approved implementation plan for the Hardware Service Decision Copilot found
 | B-17 | No custom agent roles. Every worker is an ad hoc subagent or an OpenCode run with an exact brief. | AGENTS.md › Sub-agents |
 | B-18 | Empty test stages: until a stage has its first test file, stage 4 (integration) and stage 5 (eval) run with `passWithNoTests`, stage 6 (E2E) with `--pass-with-no-tests`, and the summary marks that stage `empty`. Once a stage has tests it is never `empty` again. The ADR 005 eval gates and the TAC-005-03 "more than 0 real calls" check apply to every phase PR. | ADR 005 §3.1, §3.4, TAC-005-03 |
 | B-19 | Routing: a complaint with a qualifying known issue in its batch period, `known_issue_match` = yes **and** `user_caused_damage` = yes returns decision null, route `human`, reason `CONFLICT_RULES_JEV`. Accept requires no user-caused damage, so conflicting evidence goes to a person. Steps 9 and 11 return their candidate before step 13 (B-04). | PRD §11.4 step 6, ADR 002 §3.6 |
+| B-20 | Cost accounting: the course key is BYOK, so OpenRouter reports `usage.cost = 0`. Every recorded cost (LLM and Jev, real-call log, B-10 gate, eval report) is `usage.cost` when it is greater than 0, otherwise `usage.cost_details.upstream_inference_cost` (USD). Captured 2026-12-04 (T11 fixtures). | ADR 005 §3.1 stage 7, TAC-03 |
 
 ## 3. Consequences
 
