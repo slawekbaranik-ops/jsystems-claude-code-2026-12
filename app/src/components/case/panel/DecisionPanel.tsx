@@ -200,10 +200,8 @@ function FinalDecisionBlock({ dto }: { dto: CaseDTO }) {
 /** Decision panel (PRD §9.3): header, rules, Jev, proposal, warnings, actions or final decision. */
 export function DecisionPanel({ dto, proposal, history, onConfirm, onOverride }: DecisionPanelProps) {
   const closed = dto.finalDecision !== null || dto.status === "closed";
-  const warnings = [
-    ...dto.mismatches.map((m) => panelStrings.mismatchLine(panelStrings.mismatch[m.field], m.formValue, m.orderValue)),
-    ...dto.warnings,
-  ];
+  // CaseService stores every form-vs-order mismatch as a Polish warning too (T14), so warnings alone are complete.
+  const warnings = dto.warnings;
   return (
     <div className="flex flex-col gap-6" data-testid="decision-panel">
       <Header dto={dto} />

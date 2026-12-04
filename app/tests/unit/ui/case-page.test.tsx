@@ -129,6 +129,21 @@ function panel(dto: CaseDTO, extra: Partial<React.ComponentProps<typeof Decision
   );
 }
 
+describe("DecisionPanel warnings (T20 defect: mismatches shown twice)", () => {
+  it("shows each form-vs-order difference once, from the stored warnings", () => {
+    const warning = "Data zakupu w formularzu (2025-10-20) różni się od zamówienia (2025-10-18)";
+    panel(
+      makeDto({
+        mismatches: [{ field: "purchaseDate", formValue: "2025-10-20", orderValue: "2025-10-18" }],
+        warnings: [warning],
+      }),
+    );
+    const note = screen.getByRole("note");
+    expect(within(note).getAllByText(/2025-10-20/)).toHaveLength(1);
+    expect(within(note).getByText(warning)).toBeTruthy();
+  });
+});
+
 describe("MessageParts", () => {
   const msg = (parts: unknown[], metadata = meta("normal"), role: "user" | "assistant" = "assistant"): AppUIMessage =>
     ({ id: "m1", role, metadata, parts }) as AppUIMessage;

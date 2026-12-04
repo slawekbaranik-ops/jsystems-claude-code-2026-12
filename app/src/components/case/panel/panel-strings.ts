@@ -27,11 +27,4 @@ export const panelStrings = {
   reasonField: "Powód zmiany decyzji",
   decisionField: "Nowa decyzja",
   saveError: "Nie udało się zapisać decyzji. Spróbuj ponownie.",
-  mismatch: {
-    purchaseDate: "Data zakupu",
-    equipmentCategory: "Kategoria sprzętu",
-    modelText: "Nazwa / model",
-  },
-  mismatchLine: (field: string, form: string, order: string) =>
-    `${field}: formularz „${form}”, zamówienie „${order}”`,
 } as const;
