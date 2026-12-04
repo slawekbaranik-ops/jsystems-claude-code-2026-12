@@ -1,6 +1,7 @@
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { getConfig } from "@/server/config";
 import { prepareCase, runCase } from "@/server/case-service";
+import { createCaseRepository } from "@/server/db/case-repository";
 import type { ApiError } from "@/shared/api";
 import type { AppUIMessage } from "@/shared/ui-messages";
 
@@ -46,4 +47,16 @@ export async function POST(request: Request): Promise<Response> {
     onError: () => "Nie udało się zapisać sprawy.",
   });
   return createUIMessageStreamResponse({ stream });
+}
+
+/** GET /api/cases?limit&cursor returns CaseListRow[], newest first (PRD AC-49). */
+export async function GET(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const limitRaw = url.searchParams.get("limit");
+  const limit = limitRaw === null ? undefined : Number(limitRaw);
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
+    return json(400, { code: "validation_error", message: "Nieprawidłowy limit" });
+  }
+  const cursor = url.searchParams.get("cursor") ?? undefined;
+  return Response.json(createCaseRepository().listCases({ limit, cursor }));
 }

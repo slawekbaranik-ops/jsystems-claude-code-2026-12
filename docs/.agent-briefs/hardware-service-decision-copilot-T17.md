@@ -11,6 +11,7 @@ Plan row T17. Sources: [ADR 004 §3.2–3.5, §8, §9](../ADR/004-frontend-and-s
 ## Data and APIs (T15)
 - Server: `createCaseRepository().getCaseDTO(id)` (404 → `notFound()`), `listCases({ limit: 50 })` — call the repository directly in server components (ADR 004 §3.3); `export const dynamic = 'force-dynamic'` if needed (check Next 16 in Context7).
 - Client: `POST /api/cases/{id}/chat` body `{ message }` (last message only); `POST /api/cases/{id}/decision` `{action:'confirm'}` / `{action:'override', decision, reason}`; `GET /api/cases/{id}/photo`.
+- T15 facts: a failed or empty kickoff persists **no** assistant message (the chat route stores messages in `onEnd` only when the stream had no error), so retry after a failed first turn = send the kickoff again; a second kickoff when an assistant message exists → 409 `kickoff_exists`. `data-proposal` parts are non-transient and persisted inside the assistant message. Assistant metadata may carry `check` (ignore in the UI).
 - Types: `CaseDTO`, `CaseListRow`, `AppUIMessage`, labels in `@/shared/enums`, strings in `@/shared/strings-pl` (all UI text Polish, AC-66).
 
 ## Case page

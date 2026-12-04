@@ -9,6 +9,8 @@ export const DISCLAIMER_PL = "To jest propozycja – ostateczną decyzję zatwie
 export const messageMetadataSchema = z.object({
   kind: z.enum(["kickoff", "normal"]),
   createdAt: z.string(),
+  /** Post-check of the first (kickoff) assistant message (ADR 001 §3.4); read by the eval. */
+  check: z.object({ hasDecisionLabel: z.boolean(), hasDisclaimer: z.boolean() }).optional(),
 });
 export type MessageMetadata = z.infer<typeof messageMetadataSchema>;
 
