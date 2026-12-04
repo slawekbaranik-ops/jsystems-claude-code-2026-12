@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "productId": 1,
+      "cardFile": "nexon-x15.md",
+      "issueId": "nexon-x15-battery",
+      "kind": "qualifying",
+      "textPl": "Znany problem: w partiach produkcyjnych 2025-Q4 i 2026 przyspieszona degradacja ogniwa baterii - objawy: spadek do <60% pojemnosci w 6 miesiecy, nagle wylaczenia przy 20-30% wskazania. Reklamacje z tym objawem kwalifikuja sie do wymiany baterii lub urzadzenia w ramach gwarancji.",
+      "batchFrom": "2025-10-01",
+      "batchTo": null,
+      "remedyPl": "Wymiana baterii lub urządzenia w ramach gwarancji.",
+      "policyRef": "RK-6"
+    },
+    {
+      "productId": 12,
+      "cardFile": "nexon-x15-creator.md",
+      "issueId": "nexon-x15-creator-battery-not-affected",
+      "kind": "note",
+      "textPl": "Wariant Creator NIE jest objety problemem baterii modelu X15 (inne ogniwo, 80 Wh).",
+      "batchFrom": null,
+      "batchTo": null,
+      "remedyPl": "Brak – problem baterii modelu X15 nie dotyczy tego wariantu.",
+      "policyRef": "RK-8"
+    },
+    {
+      "productId": 9,
+      "cardFile": "sonicwave-anc-700.md",
+      "issueId": "sonicwave-anc-700-right-earcup-crackle",
+      "kind": "qualifying",
+      "textPl": "Pierwsze partie (do 2024-10): trzeszczenie prawej sluchawki przy ANC - wada uznawana, wymiana na nowy egzemplarz.",
+      "batchFrom": null,
+      "batchTo": "2024-10-31",
+      "remedyPl": "Wymiana na nowy egzemplarz.",
+      "policyRef": "RK-6"
+    },
+    {
+      "productId": 3,
+      "cardFile": "aurix-probook-14.md",
+      "issueId": "aurix-probook-14-oled-flicker",
+      "kind": "not_qualifying",
+      "textPl": "Sporadyczne migotanie ekranu OLED przy 90 Hz po aktualizacji sterownika 31.0.101 - usuwane aktualizacja firmware, nie kwalifikuje sie jako wada sprzetowa.",
+      "batchFrom": null,
+      "batchTo": null,
+      "remedyPl": "Aktualizacja firmware; nie jest to wada sprzętowa.",
+      "policyRef": "RK-7"
+    },
+    {
+      "productId": 8,
+      "cardFile": "aurix-view-27q.md",
+      "issueId": "aurix-view-27q-dead-subpixels",
+      "kind": "not_qualifying",
+      "textPl": "Do 3 martwych subpikseli miesci sie w normie ISO - nie kwalifikuje sie do reklamacji.",
+      "batchFrom": null,
+      "batchTo": null,
+      "remedyPl": "Brak – do 3 martwych subpikseli mieści się w normie ISO.",
+      "policyRef": "RK-7"
+    },
+    {
+      "productId": 5,
+      "cardFile": "pixelon-p9-pro.md",
+      "issueId": "pixelon-p9-pro-back-glass-crack",
+      "kind": "not_qualifying",
+      "textPl": "Szklo tylne podatne na pekniecia przy upadku z <1 m - uszkodzenie mechaniczne, nie podlega gwarancji, mozliwa platna naprawa.",
+      "batchFrom": null,
+      "batchTo": null,
+      "remedyPl": "Możliwa płatna naprawa (uszkodzenie mechaniczne poza gwarancją).",
+      "policyRef": "RK-7"
+    },
+    {
+      "productId": 10,
+      "cardFile": "velar-watch-2.md",
+      "issueId": "velar-watch-2-diving-damage",
+      "kind": "not_qualifying",
+      "textPl": "Uszczelnienie 5 ATM - uszkodzenia po nurkowaniu z aparatura nie podlegaja gwarancji.",
+      "batchFrom": null,
+      "batchTo": null,
+      "remedyPl": "Brak – uszkodzenie po nurkowaniu z aparaturą (użycie poza specyfikacją 5 ATM) nie podlega gwarancji.",
+      "policyRef": "RK-7"
+    },
+    {
+      "productId": 7,
+      "cardFile": "nexon-tab-s8.md",
+      "issueId": "nexon-tab-s8-stylus-sold-separately",
+      "kind": "note",
+      "textPl": "Rysik sprzedawany osobno - brak rysika nie jest brakiem kompletu.",
+      "batchFrom": null,
+      "batchTo": null,
+      "remedyPl": "Brak – brak rysika nie oznacza niekompletnego zestawu przy zwrocie.",
+      "policyRef": "ZW-4"
+    },
+    {
+      "productId": 2,
+      "cardFile": "nexon-x13-air.md",
+      "issueId": "nexon-x13-air-hinge-corner-opening",
+      "kind": "note",
+      "textPl": "Zawiasy wrazliwe na otwieranie za rog pokrywy.",
+      "batchFrom": null,
+      "batchTo": null,
+      "remedyPl": "Brak – kontekst do oceny, czy uszkodzenie zawiasów spowodował użytkownik.",
+      "policyRef": "RK-3"
+    }
+  ]
+}
